@@ -75,3 +75,6 @@ data/images/
 
 # Ignore Vector Database Indexes
 data/faiss_index/
+
+# Ignore generated evaluation reports
+data/evaluation_results.csv

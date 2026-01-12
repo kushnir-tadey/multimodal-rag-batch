@@ -26,3 +26,7 @@ requests
 beautifulsoup4
 newspaper3k
 lxml_html_clean
+
+#Evaluation
+ragas==0.2.10
+datasets
