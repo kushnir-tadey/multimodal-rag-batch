@@ -34,7 +34,7 @@ class MultimodalRetriever:
                 self.text_metadata = json.load(f)
             self.openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         else:
-            print("⚠️ Text Index not found.")
+            print("Text Index not found.")
             self.text_index = None
 
         # 2. Image Resources (SigLIP)
@@ -51,7 +51,7 @@ class MultimodalRetriever:
             )
             self.siglip_tokenizer = open_clip.get_tokenizer(IMAGE_EMBEDDING_MODEL)
         else:
-            print("⚠️ Image Index not found.")
+            print("Image Index not found.")
             self.image_index = None
 
     # --- THIS WAS MISSING ---

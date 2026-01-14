@@ -14,7 +14,7 @@ from ragas.metrics import (
 
 from src.rag.retriever import MultimodalRetriever
 from src.rag.generator import generate_answer
-from src.ui.app import process_results_for_llm 
+from src.rag.context import process_results_for_llm
 
 load_dotenv()
 

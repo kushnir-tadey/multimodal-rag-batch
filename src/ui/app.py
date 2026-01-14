@@ -1,19 +1,19 @@
-import sys
-import os
 import math
-import time
 import re
+import sys
 from pathlib import Path
 
-# --- Path Setup ---
-current_file = Path(__file__).resolve()
-project_root = current_file.parent.parent.parent
-sys.path.append(str(project_root))
+# Ensure project root is on sys.path when Streamlit executes this file as a script.
+# (Streamlit's script runner may not include the repo root on sys.path by default.)
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import streamlit as st
 
 from src.rag.retriever import MultimodalRetriever
 from src.rag.generator import generate_answer
+from src.rag.context import process_results_for_llm
 
 # ----------------------
 # Page Config
@@ -22,50 +22,6 @@ st.set_page_config(page_title="The Batch RAG", layout="wide")
 
 st.title("🤖 The Batch Multimodal RAG")
 st.markdown("Ask questions about **AI news**, and I'll find answers from *The Batch* articles and images.")
-
-# ----------------------
-# Helper: De-Duplicate & Aggregate
-# ----------------------
-def process_results_for_llm(results):
-    """
-    1. Identify Unique Docs.
-    2. AGGREGATE chunks from the same doc into one big text block.
-    """
-    unique_docs_map = {} # Url -> {id, title, chunks}
-    unique_docs_list = [] # For UI display
-    
-    text_results = [item for item in results if item['type'] == 'text']
-    
-    for item in text_results[:75]:
-        url = item.get('url', '#')
-        title = item.get('title', 'Unknown Title')
-        content = item.get('content', '')
-        
-        if url not in unique_docs_map:
-            new_id = len(unique_docs_list) + 1
-            unique_docs_map[url] = {
-                'id': new_id,
-                'title': title,
-                'url': url,
-                'content_parts': []
-            }
-            unique_docs_list.append({'id': new_id, 'title': title, 'url': url})
-            
-        unique_docs_map[url]['content_parts'].append(content)
-
-    # The LLM will receive 1 item per unique URL.
-    llm_context = []
-    for url, data in unique_docs_map.items():
-        # Combine all chunks into one text
-        full_text = "\n...\n".join(data['content_parts'])
-        llm_context.append({
-            "type": "text",
-            "id": data['id'],       
-            "title": data['title'],
-            "content": full_text    
-        })
-
-    return unique_docs_list, llm_context
 
 # ----------------------
 # Helper: Clickable Citations
@@ -148,14 +104,10 @@ if submit_button and query:
         # 2. Process for LLM (Aggregation Logic)
         unique_docs, text_context_for_llm = process_results_for_llm(results)
         
-        # 3. Add Images
-        image_results = [item for item in results if item['type'] == 'image'][:3]
-        final_context = text_context_for_llm + image_results
-
-        # 4. Generate
-        ans = generate_answer(query, final_context, temperature=temperature)
+        # 3. Generate answer from TEXT context only (images are shown separately in the UI)
+        ans = generate_answer(query, text_context_for_llm, temperature=temperature)
         
-        # 5. Save State
+        # 4. Save State
         st.session_state.search_results = results
         st.session_state.generated_answer = ans
         st.session_state.unique_docs = unique_docs

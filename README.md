@@ -31,8 +31,9 @@ The easiest way to run the app. No Python installation required.
     OPENAI_API_KEY="sk-..."
 
     # Optional (Defaults)
-    EMBEDDING_MODEL="clip-ViT-B-32"  # Multimodal model for Image+Text embedding
-    LLM_MODEL="gpt-4o-mini"          # Main LLM for answer generation
+    TEXT_EMBEDDING_MODEL="text-embedding-3-small" 
+    IMAGE_EMBEDDING_MODEL="ViT-B-16-SigLIP"       IMAGE_EMBEDDING_PRETRAINED="webli"             
+    LLM_MODEL="gpt-4o-mini"                        
     ```
 
 3.  **Open Docker and run:**
@@ -52,7 +53,7 @@ The easiest way to run the app. No Python installation required.
 2.  **Indexing Engine:**
     * **Preprocessing:** Cleans raw HTML text and normalizes content.
     * **Recursive Chunking:** Uses `RecursiveCharacterTextSplitter` to break text into semantic units (preserving paragraphs and sentences) rather than arbitrary character counts.
-    * **Embedding:** Converts text and images into vector embeddings using `SentenceTransformers`.
+    * **Embedding:** Converts text into vectors using OpenAI embeddings API, and images using SigLIP (via `open-clip-torch`).
     * **Storage:** Saves vectors into a local **FAISS** index for millisecond-latency search.
 
 3.  **RAG Engine:**
@@ -67,15 +68,24 @@ The easiest way to run the app. No Python installation required.
 
 ##  Analytics & Evaluation
 
-The system includes a production-grade **Analytics Dashboard** to monitor data health and content trends.
+The system includes a production-grade **Analytics Dashboard** to monitor data health and content trends, plus a dedicated **Evaluation Dashboard** that presents RAG quality metrics using RAGAS (Retrieval-Augmented Generation Assessment).
 
 ### 1. Content Analysis (NLP)
-* **N-Gram Extraction:** visualizes top **Bi-grams** (2-word pairs) and **Tri-grams** (3-word phrases) to understand trending topics.
+* **N-Gram Extraction:** Visualizes top **Bi-grams** (2-word pairs) and **Tri-grams** (3-word phrases) to understand trending topics.
 * **Lemmatization:** Uses NLTK to normalize words for accurate frequency counts.
 
 ### 2. Structural Health Metrics
 * **Words per Chunk:** Monitors the distribution of chunk sizes.
 * **Chunks per Article:** Visualizes the depth of indexed content (short news vs. long-form analysis).
+
+### 3. RAG Quality Evaluation
+* **RAGAS Metrics:** Comprehensive evaluation using industry-standard metrics:
+  * **Faithfulness:** Measures if answers are grounded in retrieved context (lower = more hallucination)
+  * **Answer Relevancy:** Measures how relevant generated answers are to questions
+  * **Context Precision:** Measures how many retrieved chunks are relevant to the question
+  * **Context Recall:** Measures how much of the ground truth is covered by retrieved context
+* **Qualitative Examples:** View best and worst performing examples with side-by-side comparisons
+* **Interactive Filtering:** Filter results by metric thresholds to identify failure patterns
 
 ---
 
@@ -154,7 +164,9 @@ multimodal-rag-batch/
 * **Core Language:** Python 3.10+
 * **LLM & AI:** OpenAI GPT-4o-mini
 * **Vector Database:** FAISS (Facebook AI Similarity Search)
-* **Embeddings:** SentenceTransformers (clip-ViT-B-32)
+* **Embeddings:** 
+    * **Text:** OpenAI `text-embedding-3-small` (via OpenAI API)
+    * **Images:** SigLIP `ViT-B-16-SigLIP` (via `open-clip-torch`)
 * **Web Framework:** Streamlit
 * **Data Processing:**
     * **LangChain:** Recursive Text Splitting

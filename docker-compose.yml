@@ -13,7 +13,7 @@ services:
       - .env
     command: >
       sh -c "
-        if [ ! -f data/faiss_index/multimodal.index ]; then
+        if [ ! -f data/faiss_index/text.index ]; then
           echo 'First run detected! Initializing data...';
           echo '1. Running Scraper...';
           python -m src.scraping.batch_scraper;

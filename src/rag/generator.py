@@ -1,6 +1,10 @@
 import base64
-from openai import OpenAI
 import os
+from typing import Any, Dict, List, Optional
+
+from openai import OpenAI
+
+from src.config import LLM_MODEL
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
@@ -41,37 +45,51 @@ The user will provide:
 - Be concise but technically complete.
 """
 
-def generate_answer(query, retrieved_items, temperature=0.0):
-    print(f"DEBUG: Generating with Temperature: {temperature}")
+def generate_answer(
+    query: str,
+    retrieved_items: List[Dict[str, Any]],
+    *,
+    temperature: float = 0.0,
+    model: Optional[str] = None,
+    include_images: bool = False,
+):
+    """
+    Generate an answer grounded in retrieved context.
+    """
+    chosen_model = model or LLM_MODEL
 
     text_context = "### RETRIEVED TEXT CONTEXT\n"
-    image_payloads = []
-    
-    text_items = [item for item in retrieved_items if item['type'] == 'text']
-    image_items = [item for item in retrieved_items if item['type'] == 'image']
+    image_payloads: List[Dict[str, Any]] = []
+
+    text_items = [item for item in retrieved_items if item.get("type") == "text"]
+    image_items = [item for item in retrieved_items if item.get("type") == "image"]
 
     if not text_items:
         text_context += "No text articles found.\n"
     else:
         for i, item in enumerate(text_items):
-            citation_id = item.get('id', i + 1)
-            
-            text_context += f"\n--- DOCUMENT [{citation_id}] ---\nSource Title: {item['title']}\nContent: {item['content']}\n"
-    # Process Images (Convert to base64)
-    for item in image_items:
-        if item.get('image_path'):
-            try:
-                with open(item['image_path'], "rb") as image_file:
-                    base64_image = base64.b64encode(image_file.read()).decode('utf-8')
-                    image_payloads.append({
-                        "type": "image_url",
-                        "image_url": {
-                            "url": f"data:image/jpeg;base64,{base64_image}",
-                            "detail": "low"
-                        }
-                    })
-            except Exception as e:
-                print(f"Error loading image {item['image_path']}: {e}")
+            citation_id = item.get("id", i + 1)
+            title = item.get("title", "")
+            content = item.get("content", "")
+            text_context += f"\n--- DOCUMENT [{citation_id}] ---\nSource Title: {title}\nContent: {content}\n"
+
+    if include_images:
+        for item in image_items:
+            if item.get("image_path"):
+                try:
+                    with open(item["image_path"], "rb") as image_file:
+                        base64_image = base64.b64encode(image_file.read()).decode("utf-8")
+                        image_payloads.append(
+                            {
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": f"data:image/jpeg;base64,{base64_image}",
+                                    "detail": "low",
+                                },
+                            }
+                        )
+                except Exception as e:
+                    print(f"Error loading image {item.get('image_path')}: {e}")
 
     final_user_text = f"""
 {text_context}
@@ -85,7 +103,7 @@ def generate_answer(query, retrieved_items, temperature=0.0):
 
     try:
         response = client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=chosen_model,
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user_message_content}

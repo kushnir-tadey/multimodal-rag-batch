@@ -17,6 +17,7 @@ from src.config import (
     RAW_DIR, 
     DATA_DIR, 
     INDEX_DIR, 
+    PROCESSED_DIR,
     TEXT_INDEX_PATH, 
     TEXT_METADATA_PATH, 
     IMAGE_INDEX_PATH, 
@@ -32,6 +33,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 RAW_DATA_PATH = RAW_DIR / "articles.json" 
+PROCESSED_DATA_PATH = PROCESSED_DIR / "articles_clean.json"
 
 def load_data(file_path: Path) -> List[Dict]:
     if not file_path.exists():
@@ -69,6 +71,7 @@ def build_multimodal_index():
     text_metadata = []
     image_tensors = []
     image_metadata = []
+    processed_articles = []
     doc_id_counter = 0
 
     # 3. Processing Loop
@@ -76,6 +79,19 @@ def build_multimodal_index():
         # A. Process Text
         cleaned_text = clean_text(art.get("text", ""))
         chunks = chunker.chunk_text(cleaned_text)
+
+        # Persist a "processed" view for analytics + dataset generation.
+        processed_articles.append(
+            {
+                "url": art.get("url", ""),
+                "title": art.get("title", ""),
+                "text": cleaned_text,
+                "chunks": chunks,
+                # Keep both remote and local image refs if available.
+                "image_url": art.get("top_image_url") or art.get("image_url"),
+                "local_image_path": art.get("local_image_path") or art.get("image_path"),
+            }
+        )
         
         for chunk in chunks:
             text_chunks.append(chunk) 
@@ -153,6 +169,15 @@ def build_multimodal_index():
         faiss.write_index(image_index, str(IMAGE_INDEX_PATH))
         with open(IMAGE_METADATA_PATH, "w", encoding="utf-8") as f:
             json.dump(image_metadata, f, indent=2)
+
+    # 6. Save processed data for Analytics + evaluation dataset generation
+    try:
+        PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+        with open(PROCESSED_DATA_PATH, "w", encoding="utf-8") as f:
+            json.dump(processed_articles, f, ensure_ascii=False, indent=2)
+        logger.info(f"Saved processed articles to {PROCESSED_DATA_PATH}")
+    except Exception as e:
+        logger.warning(f"Failed to write processed dataset: {e}")
 
     logger.info("Hybrid Indexing Complete")
 
