@@ -131,27 +131,51 @@ if st.session_state.search_results:
                     st.markdown(f"**[{doc['id']}]** [{doc['title']}]({doc['url']})")
 
     # 3. Images
-    top_images = [item for item in st.session_state.search_results if item['type'] == 'image'][:3]
-    if top_images:
+    image_results = [item for item in st.session_state.search_results if item['type'] == 'image']
+    
+    seen_paths = set()
+    unique_images = []
+    for img in image_results:
+        img_path = img.get('image_path')
+        if img_path and img_path not in seen_paths:
+            seen_paths.add(img_path)
+            unique_images.append(img)
+        if len(unique_images) >= 3:
+            break
+    
+    if unique_images:
         st.divider()
         st.markdown("### 🖼️ Relevant Images")
         cols = st.columns(3)
-        for i, img in enumerate(top_images):
+        for i, img in enumerate(unique_images):
             with cols[i]:
-                st.image(img['image_path'], width="stretch")
+                st.image(img['image_path'], use_container_width=True)
 
     st.divider()
     
     # 4. Grid (Chunks)
     results = st.session_state.search_results
-    total_items = len(results)
+    
+    # Deduplicate images first, then paginate
+    seen_image_paths = set()
+    deduplicated_results = []
+    for item in results:
+        if item['type'] == 'image':
+            img_path = item.get('image_path')
+            if img_path in seen_image_paths:
+                continue  # Skip duplicate images
+            seen_image_paths.add(img_path)
+        deduplicated_results.append(item)
+    
+    total_items = len(deduplicated_results)
     total_pages = math.ceil(total_items / items_per_page)
     
-    if st.session_state.current_page > total_pages: st.session_state.current_page = total_pages
+    if st.session_state.current_page > total_pages: 
+        st.session_state.current_page = total_pages
     start = (st.session_state.current_page - 1) * items_per_page
-    batch = results[start : start + items_per_page]
+    batch = deduplicated_results[start : start + items_per_page]
 
-    with st.expander(f"📂 View All Retrieved Context ({len(results)} items)", expanded=False):
+    with st.expander(f"📂 View All Retrieved Context ({len(deduplicated_results)} items)", expanded=False):
         cols = st.columns(3)
         for idx, item in enumerate(batch):
             with cols[idx % 3]:
@@ -159,7 +183,10 @@ if st.session_state.search_results:
                     st.markdown(f"**{item.get('title', '')[:50]}**")
                     st.caption(f"Score: {item.get('score', 0):.4f}")
                     if item['type'] == 'image':
-                        st.image(item['image_path'])
+                        st.image(item['image_path'], use_container_width=True)
+                        # Show which article it's actually from
+                        if item.get('url'):
+                            st.caption(f"From: {item.get('url', '')[:60]}...")
                     else:
                         st.text(f"{item['content'][:100]}...")
                         
