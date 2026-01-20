@@ -5,6 +5,7 @@ python-dotenv
 # AI & RAG
 openai
 langchain-text-splitters
+langchain-openai
 sentence-transformers
 faiss-cpu
 torch
