@@ -6,7 +6,7 @@ import faiss
 import torch
 import open_clip
 from pathlib import Path
-from typing import List, Dict
+from typing import List, Dict, Optional
 from PIL import Image
 from openai import OpenAI
 from dotenv import load_dotenv
@@ -14,17 +14,13 @@ from dotenv import load_dotenv
 # --- IMPORTS FROM CONFIG ---
 from src.indexing.chunker import Chunker
 from src.config import (
-    RAW_DIR, 
-    DATA_DIR, 
-    INDEX_DIR, 
+    RAW_DIR,
+    DATA_DIR,
+    INDEX_DIR,
     PROCESSED_DIR,
-    TEXT_INDEX_PATH, 
-    TEXT_METADATA_PATH, 
-    IMAGE_INDEX_PATH, 
-    IMAGE_METADATA_PATH,
     TEXT_EMBEDDING_MODEL,
     IMAGE_EMBEDDING_MODEL,
-    IMAGE_EMBEDDING_PRETRAINED
+    IMAGE_EMBEDDING_PRETRAINED,
 )
 
 load_dotenv()
@@ -45,21 +41,40 @@ def clean_text(text: str) -> str:
     if not text: return ""
     return text.strip()
 
-def build_multimodal_index():
-    # 1. Setup Models using Config
-    logger.info("Initializing Hybrid Models from Config...")
-    
+def build_multimodal_index(
+    output_subdir: Optional[str] = None,
+    text_model: Optional[str] = None,
+    image_model: Optional[str] = None,
+    image_pretrained: Optional[str] = None,
+):
+    """
+    Build multimodal FAISS index. If output_subdir is provided, indices are written
+    to INDEX_DIR / output_subdir (e.g. for per-model experiment storage).
+    """
+    output_dir = INDEX_DIR / output_subdir if output_subdir else INDEX_DIR
+    output_dir.mkdir(parents=True, exist_ok=True)
+    text_index_path = output_dir / "text.index"
+    text_metadata_path = output_dir / "text_metadata.json"
+    image_index_path = output_dir / "image.index"
+    image_metadata_path = output_dir / "image_metadata.json"
+
+    _text_model = text_model or os.getenv("TEXT_EMBEDDING_MODEL", TEXT_EMBEDDING_MODEL)
+    _image_model = image_model or os.getenv("IMAGE_EMBEDDING_MODEL", IMAGE_EMBEDDING_MODEL)
+    _image_pretrained = image_pretrained or os.getenv(
+        "IMAGE_EMBEDDING_PRETRAINED", IMAGE_EMBEDDING_PRETRAINED
+    )
+
+    logger.info("Initializing Hybrid Models...")
     # Text
     openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-    logger.info(f"   - Text Model: {TEXT_EMBEDDING_MODEL}")
-    
+    logger.info(f"   - Text Model: {_text_model}")
     # Image
-    logger.info(f"   - Image Model: {IMAGE_EMBEDDING_MODEL} ({IMAGE_EMBEDDING_PRETRAINED})")
+    logger.info(f"   - Image Model: {_image_model} ({_image_pretrained})")
     siglip_model, _, siglip_preprocess = open_clip.create_model_and_transforms(
-        IMAGE_EMBEDDING_MODEL, 
-        pretrained=IMAGE_EMBEDDING_PRETRAINED
+        _image_model,
+        pretrained=_image_pretrained,
     )
-    siglip_tokenizer = open_clip.get_tokenizer(IMAGE_EMBEDDING_MODEL)
+    siglip_tokenizer = open_clip.get_tokenizer(_image_model)
     
     chunker = Chunker(chunk_size=1000, chunk_overlap=200)
 
@@ -135,7 +150,7 @@ def build_multimodal_index():
         batch_size = 100
         for i in range(0, len(text_chunks), batch_size):
             batch = text_chunks[i : i + batch_size]
-            response = openai_client.embeddings.create(input=batch, model=TEXT_EMBEDDING_MODEL)
+            response = openai_client.embeddings.create(input=batch, model=_text_model)
             batch_embs = [d.embedding for d in response.data]
             text_embeddings.extend(batch_embs)
             
@@ -146,9 +161,8 @@ def build_multimodal_index():
         text_index = faiss.IndexFlatIP(d_text)
         text_index.add(text_emb_np)
         
-        # Use Config Paths
-        faiss.write_index(text_index, str(TEXT_INDEX_PATH))
-        with open(TEXT_METADATA_PATH, "w", encoding="utf-8") as f:
+        faiss.write_index(text_index, str(text_index_path))
+        with open(text_metadata_path, "w", encoding="utf-8") as f:
             json.dump(text_metadata, f, indent=2)
 
     # 5. Indexing (Images)
@@ -165,9 +179,8 @@ def build_multimodal_index():
         image_index = faiss.IndexFlatIP(d_img)
         image_index.add(image_emb_np)
         
-        # Use Config Paths
-        faiss.write_index(image_index, str(IMAGE_INDEX_PATH))
-        with open(IMAGE_METADATA_PATH, "w", encoding="utf-8") as f:
+        faiss.write_index(image_index, str(image_index_path))
+        with open(image_metadata_path, "w", encoding="utf-8") as f:
             json.dump(image_metadata, f, indent=2)
 
     # 6. Save processed data for Analytics + evaluation dataset generation

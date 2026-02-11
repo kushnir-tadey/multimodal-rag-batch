@@ -52,6 +52,7 @@ def generate_answer(
     temperature: float = 0.0,
     model: Optional[str] = None,
     include_images: bool = False,
+    system_prompt: Optional[str] = None,
 ):
     """
     Generate an answer grounded in retrieved context.
@@ -101,11 +102,12 @@ def generate_answer(
     user_message_content = [{"type": "text", "text": final_user_text}]
     user_message_content.extend(image_payloads)
 
+    prompt_to_use = system_prompt or SYSTEM_PROMPT
     try:
         response = client.chat.completions.create(
             model=chosen_model,
             messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "system", "content": prompt_to_use},
                 {"role": "user", "content": user_message_content}
             ],
             max_tokens=600,

@@ -87,6 +87,15 @@ The system includes a production-grade **Analytics Dashboard** to monitor data h
 * **Qualitative Examples:** View best and worst performing examples with side-by-side comparisons
 * **Interactive Filtering:** Filter results by metric thresholds to identify failure patterns
 
+### 4. Experimentation (Best Config Selection)
+
+Jupyter notebooks document how the best prompt and embedding models were selected:
+
+* **`notebooks/01_prompt_experiment.ipynb`** – Compare 5 prompt variants, select best by RAGAS scores (~$0.12–0.15, 12–20 min)
+* **`notebooks/02_embedding_experiment.ipynb`** – Compare embedding model combinations, select best (~$0.10–0.12, 15–25 min)
+
+Results are saved to `data/experiments/`. Run notebooks to reproduce config selection.
+
 ---
 
 ## Local Development (Manual Setup)
@@ -134,7 +143,11 @@ streamlit run src/ui/app.py
 
 ```text
 multimodal-rag-batch/
-├── data/                   # Storage for data artifacts
+├── notebooks/               # Experiment notebooks
+│   ├── 01_prompt_experiment.ipynb
+│   └── 02_embedding_experiment.ipynb
+├── data/                    # Storage for data artifacts
+│   ├── experiments/        # Prompt & embedding experiment results
 │   ├── faiss_index/        # Vector database files
 │   ├── images/             # Scraped images
 │   ├── processed/          # Cleaned JSON data for Analytics

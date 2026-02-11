@@ -4,33 +4,53 @@ import numpy as np
 import torch
 import os
 import open_clip
+from pathlib import Path
+from typing import Optional
+
 from openai import OpenAI
 from dotenv import load_dotenv
 
-# --- IMPORTS FROM CONFIG ---
 from src.config import (
-    TEXT_INDEX_PATH, 
-    TEXT_METADATA_PATH, 
-    IMAGE_INDEX_PATH, 
-    IMAGE_METADATA_PATH,
+    INDEX_DIR,
     TEXT_EMBEDDING_MODEL,
     IMAGE_EMBEDDING_MODEL,
-    IMAGE_EMBEDDING_PRETRAINED
+    IMAGE_EMBEDDING_PRETRAINED,
 )
 
 load_dotenv()
 
+
 class MultimodalRetriever:
-    def __init__(self):
+    def __init__(
+        self,
+        index_dir: Optional[Path] = None,
+        text_model: Optional[str] = None,
+        image_model: Optional[str] = None,
+        image_pretrained: Optional[str] = None,
+    ):
+        """
+        Initialize retriever. If index_dir is provided, load indices from that path
+        (e.g. for embedding experiment runs). Model overrides must match the index.
+        """
+        self.index_dir = Path(index_dir) if index_dir else INDEX_DIR
+        self._text_model = text_model or os.getenv("TEXT_EMBEDDING_MODEL", TEXT_EMBEDDING_MODEL)
+        self._image_model = image_model or os.getenv("IMAGE_EMBEDDING_MODEL", IMAGE_EMBEDDING_MODEL)
+        self._image_pretrained = image_pretrained or os.getenv(
+            "IMAGE_EMBEDDING_PRETRAINED", IMAGE_EMBEDDING_PRETRAINED
+        )
         self._load_resources()
 
     def _load_resources(self):
         print("Loading Hybrid Retriever Resources...")
-        
+        text_index_path = self.index_dir / "text.index"
+        text_metadata_path = self.index_dir / "text_metadata.json"
+        image_index_path = self.index_dir / "image.index"
+        image_metadata_path = self.index_dir / "image_metadata.json"
+
         # 1. Text Resources (OpenAI)
-        if TEXT_INDEX_PATH.exists():
-            self.text_index = faiss.read_index(str(TEXT_INDEX_PATH))
-            with open(TEXT_METADATA_PATH, "r", encoding="utf-8") as f:
+        if text_index_path.exists():
+            self.text_index = faiss.read_index(str(text_index_path))
+            with open(text_metadata_path, "r", encoding="utf-8") as f:
                 self.text_metadata = json.load(f)
             self.openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         else:
@@ -38,18 +58,16 @@ class MultimodalRetriever:
             self.text_index = None
 
         # 2. Image Resources (SigLIP)
-        if IMAGE_INDEX_PATH.exists():
-            self.image_index = faiss.read_index(str(IMAGE_INDEX_PATH))
-            with open(IMAGE_METADATA_PATH, "r", encoding="utf-8") as f:
+        if image_index_path.exists():
+            self.image_index = faiss.read_index(str(image_index_path))
+            with open(image_metadata_path, "r", encoding="utf-8") as f:
                 self.image_metadata = json.load(f)
-            
-            # Load Model from Config
-            print(f"Loading Image Model: {IMAGE_EMBEDDING_MODEL}...")
+            print(f"Loading Image Model: {self._image_model}...")
             self.siglip_model, _, _ = open_clip.create_model_and_transforms(
-                IMAGE_EMBEDDING_MODEL, 
-                pretrained=IMAGE_EMBEDDING_PRETRAINED
+                self._image_model,
+                pretrained=self._image_pretrained,
             )
-            self.siglip_tokenizer = open_clip.get_tokenizer(IMAGE_EMBEDDING_MODEL)
+            self.siglip_tokenizer = open_clip.get_tokenizer(self._image_model)
         else:
             print("Image Index not found.")
             self.image_index = None
@@ -67,7 +85,7 @@ class MultimodalRetriever:
         # --- A. Text Search ---
         if self.text_index:
             try:
-                resp = self.openai_client.embeddings.create(input=[query], model=TEXT_EMBEDDING_MODEL)
+                resp = self.openai_client.embeddings.create(input=[query], model=self._text_model)
                 query_vec_text = np.array([resp.data[0].embedding], dtype='float32')
                 faiss.normalize_L2(query_vec_text)
                 
