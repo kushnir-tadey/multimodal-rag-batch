@@ -1,0 +1,68 @@
+[
+  {
+    "question": "How does Claude Sonnet 4.5 perform on coding challenges compared to its predecessors and other models?",
+    "answer": "- Claude Sonnet 4.5 achieved 82 percent on coding challenges in SWE-bench Verified, outperforming its predecessor Claude Sonnet 4 (80.2 percent) and Claude Opus 4.1 (79.4 percent) [1].\n- In independent tests, Claude Sonnet 4.5 also excelled at coding tasks, performing near the top in other areas [2].\n- Compared to other models, Claude Sonnet 4.5 scored 63 points on the Artificial Analysis Intelligence Index, which is higher than MiniMax-M2 (61 points) and lower than GPT-5 with thinking enabled (69 points) [3].",
+    "total_claims": 8,
+    "supported_claims": 8,
+    "unsupported_claims": 0,
+    "faithfulness_score": 1.0,
+    "claims_breakdown": {
+      "verified": [
+        {
+          "claim": "Claude Sonnet 4.5 achieved 82 percent on coding challenges in SWE-bench Verified.",
+          "supported": true,
+          "evidence": "On coding challenges in SWE-bench Verified, Claude Sonnet 4.5 (82 percent) raised the state of the art, outperforming previous leaders Claude Sonnet 4 (80.2 percent) and Claude Opus 4.1 (79.4 percent).",
+          "context_index": 0
+        },
+        {
+          "claim": "Claude Sonnet 4.5 outperformed its predecessor Claude Sonnet 4, which achieved 80.2 percent.",
+          "supported": true,
+          "evidence": "Claude Sonnet 4.5 (82 percent) raised the state of the art, outperforming previous leaders Claude Sonnet 4 (80.2 percent)",
+          "context_index": 0
+        },
+        {
+          "claim": "Claude Sonnet 4.5 outperformed Claude Opus 4.1, which achieved 79.4 percent.",
+          "supported": true,
+          "evidence": "Claude Sonnet 4.5 (82 percent) raised the state of the art, outperforming previous leaders Claude Sonnet 4 (80.2 percent) and Claude Opus 4.1 (79.4 percent).",
+          "context_index": 0
+        },
+        {
+          "claim": "Claude Sonnet 4.5 excelled at coding tasks in independent tests.",
+          "supported": true,
+          "evidence": "Claude Sonnet 4.5’s coding metrics stood out, but it performed well on broader assessments, too.",
+          "context_index": 0
+        },
+        {
+          "claim": "Claude Sonnet 4.5 performed near the top in other areas in independent tests.",
+          "supported": true,
+          "evidence": "it performed well on broader assessments, too.",
+          "context_index": 0
+        },
+        {
+          "claim": "Claude Sonnet 4.5 scored 63 points on the Artificial Analysis Intelligence Index.",
+          "supported": true,
+          "evidence": "it trails proprietary models GPT-5 with thinking enabled (69 points) and Claude Sonnet 4.5 (63 points)",
+          "context_index": 2
+        },
+        {
+          "claim": "MiniMax-M2 scored 61 points on the Artificial Analysis Intelligence Index.",
+          "supported": true,
+          "evidence": "MiniMax-M2 achieved 61 on independent evaluator Artificial Analysis’ Intelligence Index",
+          "context_index": 2
+        },
+        {
+          "claim": "GPT-5 with thinking enabled scored 69 points on the Artificial Analysis Intelligence Index.",
+          "supported": true,
+          "evidence": "trails proprietary models GPT-5 with thinking enabled (69 points)",
+          "context_index": 2
+        }
+      ],
+      "unsupported": []
+    },
+    "contexts": [
+      "January 2025 Undisclosed: Model architecture, training data and methods\n\nResults: In Anthropic’s tests, Claude Sonnet 4.5’s coding metrics stood out, but it performed well on broader assessments, too.\n\nWith a reasoning budget of 32,000 tokens, Claude Sonnet 4.5 currently tops the LM Arena Text Leaderboard. Without reasoning, it ranks fourth.\n\nOn coding challenges in SWE-bench Verified, Claude Sonnet 4.5 (82 percent) raised the state of the art, outperforming previous leaders Claude Sonnet 4 (80.2 percent) and Claude Opus 4.1 (79.4 percent).\n\nIt achieved 61.4 percent on the computer-use benchmark OSWorld, well ahead of other models in available leaderboards.\n\nIt achieved 100 percent on AIME 2025’s math problems when it used Python tools, although GPT-5 dominated when neither model used tools.\n\nOn tests of visual reasoning such as GPQA-Diamond and MMMLU, Sonnet 4.5 generally outperformed the larger Claude Opus 4.1 but fell short of Google Gemini Pro 4.5 and OpenAI GPT-5.\n...\nOn tests of visual reasoning such as GPQA-Diamond and MMMLU, Sonnet 4.5 generally outperformed the larger Claude Opus 4.1 but fell short of Google Gemini Pro 4.5 and OpenAI GPT-5.\n\nClaude Code: Anthropic’s agentic coding tool got a design overhaul that adds a number of fresh capabilities. Notably, it comes with a software development kit — based on the same software infrastructure, toolkit, orchestration logic, and memory management that underpins Claude Code — for building other agentic tools.\n\nClaude Agent SDK. The new software development kit pairs Claude models with software tools for web search, file management, code deployment, and other autonomous capabilities. It provides building blocks for all of Claude Code’s functionality so you can build your own agentic applications.",
+      "On Terminal-Bench Hard (command-line tasks), Claude Opus 4.5 (44 percent) outperformed all other models tested by Artificial Analysis.\n\nAccording to Anthropic, set to medium effort, Claude Opus 4.5 matched Sonnet 4.5's SWE-bench Verified performance while using 76 percent fewer output tokens. At high effort, it exceeded Sonnet 4.5 by 4.3 percentage points while using 48 percent fewer tokens.\n\nUsing “parallel test-time compute” that included a 64,000-token thinking budget and high effort, Claude Opus 4.5 outperformed all people who have taken a two-hour engineering exam that Anthropic uses to test candidates.\n...\nWhy it matters: Claude Opus 4.5 arrives after a period in which Anthropic’s mid-tier Sonnet 4.5 often approached or outperformed the older, more expensive Opus 4.1 in many benchmarks. For instance, on the Artificial Analysis Intelligence Index, Claude Sonnet 4.5 (63) exceeded Claude Opus 4.1 (59). The disparity disincentivized users to pay premium rates for Opus for some time. But Claude Opus 4.5 restores a clear hierarchy within the Claude family, with the top-tier model now 7 points ahead of its mid-tier sibling.\n\nWe’re thinking: The difference in performance between various frontier models is shrinking. According to Stanford’s latest AI Index, the gap between top-ranked and 10th-ranked models on LM Arena, measured by Elo rating, fell from 11.9 percent to 5.4 percent between 2024 and 2025. The gap between the top two shrank to 0.7 percent. As this trend continues, leaderboard differences are coming to matter less for many applications.\n\nWhite House Orders AI for Science\n...\nClaude’s consumer apps now automatically summarize earlier portions of conversations, enabling arbitrarily long interactions.\n\nPerformance: In independent tests performed by Artificial Analysis, Claude Opus 4.5 excelled at coding tasks and performed near the top in other areas. In Anthropic’s tests, it attained high performance while using tokens efficiently.\n\nOn the Artificial Analysis Intelligence Index, a weighted average of 10 benchmarks, Claude Opus 4.5 (70) achieved a second-place score, matching OpenAI GPT-5.1 and trailing Google Gemini 3 Pro (73). In non-reasoning mode, it scored 60, highest among non-reasoning models tested. On the AA-Omniscience Index, which measures factual knowledge and tendency to fabricate information (higher is better), Claude Opus 4.5 (10) outperformed GPT-5.1 (2) but lagged behind Gemini 3 Pro Preview (13).\n\nOn Terminal-Bench Hard (command-line tasks), Claude Opus 4.5 (44 percent) outperformed all other models tested by Artificial Analysis.\n...\nBehind the news: Generally, Claude Opus 4.5 generates fewer output tokens than competitors to achieve comparable results. To run the tests in the Artificial Analysis Intelligence Index, Claude Opus 4.5 (48 million tokens) used roughly half as many as Gemini 3 Pro set to high reasoning (92 million tokens) and GPT-5.1 set to high reasoning (81 million tokens). However, its higher per-token price amounts to higher overall costs than these competitors. Testing Claude Opus 4.5 cost $1,498, Gemini 3 Pro $1,201, and GPT-5.1 $859.\n...\nWhat’s new: Claude Opus 4.5 outperforms its immediate predecessor at one-third the price per token.\n\nInput/output: Text and images in (up to 200,000 tokens), text out (up to 64,000 tokens)\n\nText and images in (up to 200,000 tokens), text out (up to 64,000 tokens) Features: Adjustable effort (low, medium, high) that governs token generation across responses, tool calls, and reasoning; extended thinking that raises the budget for reasoning tokens; tool use including web search and computer use\n\nAdjustable effort (low, medium, high) that governs token generation across responses, tool calls, and reasoning; extended thinking that raises the budget for reasoning tokens; tool use including web search and computer use Availability/price: Comes with Claude apps (Pro, Max, Team, Enterprise subscriptions); API $5.00/$0.50/$25.00 per million input/cached/output tokens (plus cache storage costs) via Anthropic, Amazon Bedrock, Google Cloud Vertex AI, Microsoft Foundry\n...\nAdjustable reasoning levels (low, medium, high), code interpreter via API that runs and evaluates Python code within the same workflow, web grounding via API that retrieves publicly available information with citations, offered as teacher for model distillation via Amazon Bedrock Model Distillation Performance: In Amazon’s tests, Nova 2 Pro Preview performed equal to or better than Anthropic Claude Sonnet 4.5 on 10 of 16 benchmarks, equal to or better than Google Gemini 3 Pro Preview on 8 of 16 benchmarks, equal to or better than OpenAI GPT-5.1 on 8 of 18 benchmarks. On Artificial Analysis’ Intelligence Index, a weighted average of 10 benchmarks, Nova 2 Pro Preview set to medium reasoning (62) and without reasoning (42) outperformed the earlier Nova Premier (32) but fell short of current leader Gemini 3 Pro Preview (73). On the 𝜏²-Bench Telecom test of agentic behavior, Nova 2 Pro Preview (93 percent) tied for first place with with Grok 4.1 Fast and Kimi K2 Thinking",
+      "Results: MiniMax-M2 achieved 61 on independent evaluator Artificial Analysis’ Intelligence Index (a weighted average of benchmark performance in mathematics, science, reasoning, and coding), a new high for open weights models, ahead of DeepSeek-V3.2 (57 points) and Kimi K2 (50 points). It trails proprietary models GPT-5 with thinking enabled (69 points) and Claude Sonnet 4.5 (63 points). Beyond that, it excelled in coding and agentic tasks but proved notably verbose. It consumed 120 million tokens to complete Artificial Analysis evaluations, tied for highest with Grok 4.\n\nOn τ 2 -Bench, a test of agentic tool use, MiniMax-M2 (77.2 percent) ranked ahead of GLM-4.6 (75.9 percent) and Kimi K2 (70.3 percent) but behind Claude Sonnet 4.5 (84.7 percent) and GPT-5 with thinking enabled (80.1 percent).\n...\n-Bench, a test of agentic tool use, MiniMax-M2 (77.2 percent) ranked ahead of GLM-4.6 (75.9 percent) and Kimi K2 (70.3 percent) but behind Claude Sonnet 4.5 (84.7 percent) and GPT-5 with thinking enabled (80.1 percent). On IFBench, which tests the ability to follow instructions, MiniMax-M2 (72 percent) significantly outperformed Claude Sonnet 4.5 (57 percent) but narrowly trailed GPT-5 with thinking enabled (73 percent).\n\nOn SWE-bench Verified, which evaluates software engineering tasks that require multi-file edits and test validation, MiniMax-M2 (69.4 percent) ranked in the middle tier ahead of Gemini 2.5 Pro (63.8 percent) and DeepSeek-V3.2 (67.8 percent) but behind Claude Sonnet 4.5 (77.2 percent) and GPT-5 with thinking enabled (74.9 percent)."
+    ]
+  }
+]

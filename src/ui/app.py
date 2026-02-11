@@ -188,7 +188,15 @@ if st.session_state.search_results:
                         if item.get('url'):
                             st.caption(f"From: {item.get('url', '')[:60]}...")
                     else:
-                        st.text(f"{item['content'][:100]}...")
+                        # Show truncated text by default, with option to expand
+                        truncated_content = item['content'][:100] + "..." if len(item['content']) > 100 else item['content']
+                        st.text(truncated_content)
+                        
+                        # Add expander for full content if chunk is longer than 100 chars
+                        if len(item['content']) > 100:
+                            with st.expander("View full chunk", expanded=False):
+                                st.text_area("", item['content'], height=200, disabled=True, 
+                                           label_visibility="collapsed", key=f"full_chunk_{idx}_{st.session_state.current_page}")
                         
         if total_pages > 1:
             c1, _, c2 = st.columns([1, 8, 1])
