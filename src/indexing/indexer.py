@@ -8,8 +8,9 @@ import open_clip
 from pathlib import Path
 from typing import List, Dict, Optional
 from PIL import Image
-from openai import OpenAI
 from dotenv import load_dotenv
+
+from src.rag.text_embedder import get_text_embeddings, Backend
 
 # --- IMPORTS FROM CONFIG ---
 from src.indexing.chunker import Chunker
@@ -44,12 +45,14 @@ def clean_text(text: str) -> str:
 def build_multimodal_index(
     output_subdir: Optional[str] = None,
     text_model: Optional[str] = None,
+    text_backend: Optional[Backend] = None,
     image_model: Optional[str] = None,
     image_pretrained: Optional[str] = None,
 ):
     """
     Build multimodal FAISS index. If output_subdir is provided, indices are written
     to INDEX_DIR / output_subdir (e.g. for per-model experiment storage).
+    text_backend: "openai" or "sentence_transformers"; default from env or "openai".
     """
     output_dir = INDEX_DIR / output_subdir if output_subdir else INDEX_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -59,15 +62,14 @@ def build_multimodal_index(
     image_metadata_path = output_dir / "image_metadata.json"
 
     _text_model = text_model or os.getenv("TEXT_EMBEDDING_MODEL", TEXT_EMBEDDING_MODEL)
+    _text_backend: Backend = text_backend if text_backend is not None else "openai"
     _image_model = image_model or os.getenv("IMAGE_EMBEDDING_MODEL", IMAGE_EMBEDDING_MODEL)
     _image_pretrained = image_pretrained or os.getenv(
         "IMAGE_EMBEDDING_PRETRAINED", IMAGE_EMBEDDING_PRETRAINED
     )
 
     logger.info("Initializing Hybrid Models...")
-    # Text
-    openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-    logger.info(f"   - Text Model: {_text_model}")
+    logger.info(f"   - Text Backend: {_text_backend}, Model: {_text_model}")
     # Image
     logger.info(f"   - Image Model: {_image_model} ({_image_pretrained})")
     siglip_model, _, siglip_preprocess = open_clip.create_model_and_transforms(
@@ -146,16 +148,7 @@ def build_multimodal_index(
     # 4. Indexing (Text)
     if text_chunks:
         logger.info(f"Embedding {len(text_chunks)} text chunks...")
-        text_embeddings = []
-        batch_size = 100
-        for i in range(0, len(text_chunks), batch_size):
-            batch = text_chunks[i : i + batch_size]
-            response = openai_client.embeddings.create(input=batch, model=_text_model)
-            batch_embs = [d.embedding for d in response.data]
-            text_embeddings.extend(batch_embs)
-            
-        text_emb_np = np.array(text_embeddings, dtype='float32')
-        faiss.normalize_L2(text_emb_np)
+        text_emb_np = get_text_embeddings(_text_backend, _text_model, text_chunks, batch_size=100)
         
         d_text = text_emb_np.shape[1]
         text_index = faiss.IndexFlatIP(d_text)

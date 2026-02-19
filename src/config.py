@@ -43,7 +43,13 @@ IMAGE_METADATA_PATH = INDEX_DIR / "image_metadata.json"
 # ----------------------
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 TEXT_EMBEDDING_MODEL = os.getenv("TEXT_EMBEDDING_MODEL", "text-embedding-3-small")
+TEXT_EMBEDDING_BACKEND = os.getenv("TEXT_EMBEDDING_BACKEND", "openai")  # openai | sentence_transformers
 IMAGE_EMBEDDING_MODEL = os.getenv("IMAGE_EMBEDDING_MODEL", "ViT-B-16-SigLIP")
 IMAGE_EMBEDDING_PRETRAINED = os.getenv("IMAGE_EMBEDDING_PRETRAINED", "webli")
 LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
+
+# Optional: use a specific experiment index (e.g. after embedding notebook)
+# Set to subdir name like "bge-m3_siglip-b16" so app and Evaluation use that index.
+FAISS_INDEX_SUBDIR = os.getenv("FAISS_INDEX_SUBDIR", "")
+EFFECTIVE_INDEX_DIR = (INDEX_DIR / FAISS_INDEX_SUBDIR) if FAISS_INDEX_SUBDIR else INDEX_DIR
 

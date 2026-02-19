@@ -1,12 +1,25 @@
 import base64
 import os
+import time
 from typing import Any, Dict, List, Optional
 
 from openai import OpenAI
 
+try:
+    from openai import APIConnectionError, APITimeoutError
+    _RETRYABLE_EXCEPTIONS = (APIConnectionError, APITimeoutError, ConnectionError)
+except ImportError:
+    APIConnectionError = Exception  # type: ignore
+    APITimeoutError = Exception  # type: ignore
+    _RETRYABLE_EXCEPTIONS = (ConnectionError,)  # built-in only
+
 from src.config import LLM_MODEL
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+# Retry transient connection/timeout errors once
+LLM_RETRY_DELAY_SEC = 2
+LLM_MAX_RETRIES = 2
 
 SYSTEM_PROMPT = """
 You are a Senior AI News Analyst. Your task is to synthesize precise, technical answers based STRICTLY on the provided retrieved context.
@@ -103,16 +116,40 @@ def generate_answer(
     user_message_content.extend(image_payloads)
 
     prompt_to_use = system_prompt or SYSTEM_PROMPT
-    try:
-        response = client.chat.completions.create(
-            model=chosen_model,
-            messages=[
-                {"role": "system", "content": prompt_to_use},
-                {"role": "user", "content": user_message_content}
-            ],
-            max_tokens=600,
-            temperature=temperature
+    last_error = None
+    for attempt in range(LLM_MAX_RETRIES):
+        try:
+            response = client.chat.completions.create(
+                model=chosen_model,
+                messages=[
+                    {"role": "system", "content": prompt_to_use},
+                    {"role": "user", "content": user_message_content}
+                ],
+                max_tokens=600,
+                temperature=temperature,
+                timeout=60.0,
+            )
+            return response.choices[0].message.content
+        except _RETRYABLE_EXCEPTIONS as e:
+            last_error = e
+            if attempt < LLM_MAX_RETRIES - 1:
+                time.sleep(LLM_RETRY_DELAY_SEC)
+            continue
+        except Exception as e:
+            last_error = e
+            break
+
+    err_msg = str(last_error) if last_error else "Unknown error"
+    if isinstance(last_error, (APIConnectionError, ConnectionError)) or "connection" in err_msg.lower():
+        return (
+            f"**Connection error calling the LLM.**\n\n"
+            f"Details: {err_msg}\n\n"
+            f"Please check your internet connection and that the OpenAI API is reachable, then try again."
         )
-        return response.choices[0].message.content
-    except Exception as e:
-        return f"Error calling LLM: {str(e)}"
+    if isinstance(last_error, APITimeoutError) or "timeout" in err_msg.lower():
+        return (
+            f"**Request timed out.**\n\n"
+            f"Details: {err_msg}\n\n"
+            f"The API took too long to respond. Try again in a moment."
+        )
+    return f"Error calling LLM: {err_msg}"

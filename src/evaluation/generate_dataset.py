@@ -96,6 +96,7 @@ def main():
         if qa_pairs:
             for qa in qa_pairs:
                 entry = {
+                    "index": len(dataset),  # 0-based; matches --indices in evaluate
                     "question": qa['question'],
                     "ground_truth": qa['ground_truth'],
                     "source_title": art.get('title'),

@@ -1,0 +1,5 @@
+text_backend,text_model,image_model,model_id,n_questions,faithfulness,answer_relevancy,context_precision,context_recall,mean_score
+openai,text-embedding-3-small,ViT-B-16-SigLIP,openai_3-small_siglip-b16,20,0.9657172484378368,0.9458957646749054,0.9359722221694678,0.9400000000000001,0.9468963088205525
+openai,text-embedding-3-large,ViT-B-16-SigLIP,openai_3-large_siglip-b16,20,0.9636757759784075,0.9428526351748859,0.9507539682042694,0.9625,0.9549455948393907
+sentence_transformers,BAAI/bge-m3,ViT-B-16-SigLIP,bge-m3_siglip-b16,20,0.9664825904464293,0.9435160820793325,0.9652777777216158,0.9525,0.9569441125618444
+sentence_transformers,thenlper/gte-base,ViT-B-16-SigLIP,gte-base_siglip-b16,20,0.9625992063492065,0.9453970229231571,0.9209126983567681,0.9650000000000001,0.948477231907283

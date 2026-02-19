@@ -25,8 +25,9 @@ RESULTS_PATH = project_root / 'data' / 'evaluation_results.csv'
 GOLDEN_DATASET_PATH = project_root / 'data' / 'golden_dataset.json'
 
 # --- Load Data ---
+# Cache key includes file mtime so we reload when CSV is updated after re-running eval
 @st.cache_data
-def load_evaluation_results():
+def load_evaluation_results(_cache_key):
     if not RESULTS_PATH.exists():
         return None
     try:
@@ -36,12 +37,22 @@ def load_evaluation_results():
         st.error(f"Error loading results: {e}")
         return None
 
-df = load_evaluation_results()
+# Reload button: clear cache and rerun so we pick up the latest CSV
+if st.button("🔄 Reload results from disk", help="Use after running evaluate --all to see all questions"):
+    load_evaluation_results.clear()
+    st.rerun()
+
+_results_mtime = RESULTS_PATH.stat().st_mtime if RESULTS_PATH.exists() else 0
+df = load_evaluation_results(_results_mtime)
 
 if df is None or df.empty:
     st.warning(f"No evaluation results found at `{RESULTS_PATH}`")
-    st.info("**To generate evaluation results:**\n1. Run `python -m src.evaluation.generate_dataset` to create a golden dataset\n2. Run `python -m src.evaluation.evaluate` to compute RAGAS metrics")
+    st.info("**To generate evaluation results:**\n1. Run `python -m src.evaluation.generate_dataset` to create a golden dataset\n2. Run `python -m src.evaluation.evaluate --all` to compute RAGAS metrics on all questions (omit `--all` for 1 question only)")
     st.stop()
+
+if len(df) == 1:
+    st.caption(f"Showing 1 evaluated question. Run `python -m src.evaluation.evaluate --all` from the project root to evaluate all questions.")
+st.caption("After running evaluate --all, click **Reload results from disk** above (or restart the Streamlit app) to see all questions.")
 
 # --- Summary Metrics ---
 st.divider()
@@ -253,7 +264,8 @@ if available_metrics:
         return " | ".join(metric_strs)
     
     def display_example(row_idx, is_best=True):
-        """Display a detailed example with faithfulness analysis"""
+        """Display a detailed example with faithfulness analysis."""
+        suffix = "best" if is_best else "worst"  # unique keys when best_idx == worst_idx
         row = df.loc[row_idx]
         faithfulness_score = row.get('faithfulness', 0)
         hallucination_rate = row.get('hallucination_rate', 0)
@@ -329,7 +341,7 @@ if available_metrics:
                                     st.markdown(f"**Claim:** {claim_data['claim']}")
                                     if claim_data['context_index'] >= 0:
                                         st.markdown(f"**Evidence from Context {claim_data['context_index'] + 1}:**")
-                                        st.text_area("", claim_data['evidence'], height=150, disabled=True, label_visibility="collapsed", key=f"evidence_{row_idx}_{i}")
+                                        st.text_area("Evidence", claim_data['evidence'], height=150, disabled=True, label_visibility="collapsed", key=f"evidence_{row_idx}_{i}_{suffix}")
                                     else:
                                         st.info("Evidence: " + claim_data['evidence'])
                         
@@ -346,11 +358,11 @@ if available_metrics:
         
         # Generated Answer
         st.markdown("**Generated Answer:**")
-        st.text_area("", row['response'], height=150, disabled=True, label_visibility="collapsed", key=f"answer_{row_idx}")
+        st.text_area("Answer", row['response'], height=150, disabled=True, label_visibility="collapsed", key=f"answer_{row_idx}_{suffix}")
         
         # Ground Truth
         st.markdown("**Ground Truth (Expected Answer):**")
-        st.text_area("", row['reference'], height=100, disabled=True, label_visibility="collapsed", key=f"truth_{row_idx}")
+        st.text_area("Ground truth", row['reference'], height=100, disabled=True, label_visibility="collapsed", key=f"truth_{row_idx}_{suffix}")
         
         # Show retrieved contexts if available
         if 'retrieved_contexts' in row and pd.notna(row['retrieved_contexts']):
@@ -370,7 +382,7 @@ if available_metrics:
                 with st.expander(f"View Retrieved Contexts ({len(contexts)} chunks)", expanded=False):
                     for i, ctx in enumerate(contexts, 1):  # Show all chunks
                         st.markdown(f"**Context Chunk {i}:**")
-                        st.text_area("", str(ctx), height=200, disabled=True, label_visibility="collapsed", key=f"context_{row_idx}_{i}")
+                        st.text_area("Context", str(ctx), height=200, disabled=True, label_visibility="collapsed", key=f"context_{row_idx}_{i}_{suffix}")
                         if i < len(contexts):
                             st.divider()
             else:
@@ -380,7 +392,7 @@ if available_metrics:
         display_example(best_idx, is_best=True)
     
     with tab2:
-        display_example(worst_idx, is_best=False)
+        display_example(worst_idx, is_best=False)  # suffix "worst" avoids duplicate keys when only 1 row
     
     # Add Faithfulness Analysis after metrics are defined
     if 'faithfulness' in df.columns and len(available_metrics) > 1:
@@ -492,8 +504,8 @@ if len(filtered_df) > 0:
         
         # Display generated answer
         st.markdown("**Generated Answer:**")
-        st.text_area("", row['response'], height=200, disabled=True, label_visibility="collapsed", key=f"detailed_answer_{selected_row_display}")
+        st.text_area("Answer", row['response'], height=200, disabled=True, label_visibility="collapsed", key=f"detailed_answer_{selected_row_display}")
         
         # Display ground truth
         st.markdown("**Ground Truth:**")
-        st.text_area("", row['reference'], height=150, disabled=True, label_visibility="collapsed", key=f"detailed_truth_{selected_row_display}")
+        st.text_area("Ground truth", row['reference'], height=150, disabled=True, label_visibility="collapsed", key=f"detailed_truth_{selected_row_display}")

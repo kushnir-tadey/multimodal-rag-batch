@@ -7,12 +7,13 @@ import open_clip
 from pathlib import Path
 from typing import Optional
 
-from openai import OpenAI
 from dotenv import load_dotenv
 
+from src.rag.text_embedder import get_text_embeddings, Backend
 from src.config import (
-    INDEX_DIR,
+    EFFECTIVE_INDEX_DIR,
     TEXT_EMBEDDING_MODEL,
+    TEXT_EMBEDDING_BACKEND,
     IMAGE_EMBEDDING_MODEL,
     IMAGE_EMBEDDING_PRETRAINED,
 )
@@ -25,15 +26,18 @@ class MultimodalRetriever:
         self,
         index_dir: Optional[Path] = None,
         text_model: Optional[str] = None,
+        text_backend: Optional[Backend] = None,
         image_model: Optional[str] = None,
         image_pretrained: Optional[str] = None,
     ):
         """
         Initialize retriever. If index_dir is provided, load indices from that path
         (e.g. for embedding experiment runs). Model overrides must match the index.
+        text_backend must match the backend used when building the index.
         """
-        self.index_dir = Path(index_dir) if index_dir else INDEX_DIR
+        self.index_dir = Path(index_dir) if index_dir else EFFECTIVE_INDEX_DIR
         self._text_model = text_model or os.getenv("TEXT_EMBEDDING_MODEL", TEXT_EMBEDDING_MODEL)
+        self._text_backend: Backend = text_backend if text_backend is not None else (TEXT_EMBEDDING_BACKEND or "openai")  # type: ignore
         self._image_model = image_model or os.getenv("IMAGE_EMBEDDING_MODEL", IMAGE_EMBEDDING_MODEL)
         self._image_pretrained = image_pretrained or os.getenv(
             "IMAGE_EMBEDDING_PRETRAINED", IMAGE_EMBEDDING_PRETRAINED
@@ -47,12 +51,11 @@ class MultimodalRetriever:
         image_index_path = self.index_dir / "image.index"
         image_metadata_path = self.index_dir / "image_metadata.json"
 
-        # 1. Text Resources (OpenAI)
+        # 1. Text Resources (backend-agnostic; embedding done at query time)
         if text_index_path.exists():
             self.text_index = faiss.read_index(str(text_index_path))
             with open(text_metadata_path, "r", encoding="utf-8") as f:
                 self.text_metadata = json.load(f)
-            self.openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         else:
             print("Text Index not found.")
             self.text_index = None
@@ -85,10 +88,13 @@ class MultimodalRetriever:
         # --- A. Text Search ---
         if self.text_index:
             try:
-                resp = self.openai_client.embeddings.create(input=[query], model=self._text_model)
-                query_vec_text = np.array([resp.data[0].embedding], dtype='float32')
-                faiss.normalize_L2(query_vec_text)
-                
+                query_vec_text = get_text_embeddings(
+                    self._text_backend, self._text_model, [query], batch_size=1
+                )
+                if query_vec_text.size == 0:
+                    query_vec_text = np.zeros((1, self.text_index.d), dtype="float32")
+                else:
+                    query_vec_text = query_vec_text.reshape(1, -1).astype("float32")
                 D, I = self.text_index.search(query_vec_text, k)
                 for rank, idx in enumerate(I[0]):
                     if idx != -1 and idx < len(self.text_metadata):
@@ -102,8 +108,11 @@ class MultimodalRetriever:
         if self.image_index:
             try:
                 with torch.no_grad():
-                    text_tokens = self.siglip_tokenizer([query])
-                    query_vec_img = self.siglip_model.encode_text(text_tokens)
+                    # Use underlying HF tokenizer __call__ (batch_encode_plus removed in newer transformers)
+                    ht = self.siglip_tokenizer.tokenizer
+                    enc = ht([query], return_tensors="pt", padding=True, truncation=True)
+                    input_ids = enc["input_ids"].to(next(self.siglip_model.parameters()).device)
+                    query_vec_img = self.siglip_model.encode_text(input_ids)
                     
                 query_vec_img_np = query_vec_img.cpu().numpy().astype('float32')
                 faiss.normalize_L2(query_vec_img_np)
