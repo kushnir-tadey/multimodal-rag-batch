@@ -1,11 +1,8 @@
-"""
-Unified text embedding interface for multiple backends (OpenAI, sentence-transformers).
-Used by the indexer and retriever so we can compare popular models in embedding experiments.
-"""
 import os
-import numpy as np
-import faiss
 from typing import List, Literal
+
+import faiss
+import numpy as np
 
 Backend = Literal["openai", "sentence_transformers"]
 
@@ -16,10 +13,7 @@ def get_text_embeddings(
     texts: List[str],
     batch_size: int = 100,
 ) -> np.ndarray:
-    """
-    Embed a list of texts with the given backend and model. Returns L2-normalized
-    float32 array of shape (len(texts), dim) for use with FAISS IndexFlatIP.
-    """
+    """Return L2-normalized embeddings (float32) for FAISS IndexFlatIP."""
     if not texts:
         return np.array([], dtype="float32").reshape(0, 0)
 
@@ -51,7 +45,6 @@ def _embed_sentence_transformers(
     from sentence_transformers import SentenceTransformer
 
     model = SentenceTransformer(model_name)
-    # normalize_embeddings=True gives L2-normalized vectors (cosine sim via dot product)
     out = model.encode(
         texts,
         batch_size=batch_size,
@@ -62,11 +55,9 @@ def _embed_sentence_transformers(
         out = np.asarray(out, dtype="float32")
     if out.dtype != np.float32:
         out = out.astype("float32")
-    # SentenceTransformer normalize may differ; ensure FAISS-compatible L2 norm
     faiss_normalize_l2(out)
     return out
 
 
 def faiss_normalize_l2(x: np.ndarray) -> None:
-    """In-place L2 normalization for FAISS IndexFlatIP (cosine similarity)."""
     faiss.normalize_L2(x)

@@ -1,28 +1,32 @@
 from __future__ import annotations
-from dataclasses import dataclass, asdict
-from typing import List, Optional
-from pathlib import Path
+
 import json
-import time
-import random
 import logging
+import random
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import List, Optional
+from urllib.parse import urljoin
+
 import requests
 from bs4 import BeautifulSoup
 from newspaper import Article, Config
-from urllib.parse import urljoin
 
-from src.config import BATCH_ARCHIVE_URL, BASE_URL, RAW_DIR, IMAGES_DIR
+from src.config import BASE_URL, BATCH_ARCHIVE_URL, IMAGES_DIR, RAW_DIR
 
-# ----------------------
-# Logging
-# ----------------------
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Fake browser User-Agent to avoid detection
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    # human like browser.
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/91.0.4472.124 Safari/537.36"
+    )
 }
+
 
 @dataclass
 class BatchArticle:
@@ -32,148 +36,150 @@ class BatchArticle:
     top_image_url: Optional[str] = None
     local_image_path: Optional[str] = None
 
-# ----------------------
-# Utility: Fetch HTML
-# ----------------------
+
 def fetch_html(url: str, timeout: int = 20) -> Optional[str]:
+    """Return HTML for a URL or None on failure."""
     try:
         response = requests.get(url, headers=HEADERS, timeout=timeout)
         if response.status_code == 429:
-            logger.warning("Rate limit hit (429). Waiting 60 seconds...")
+            logger.warning("Rate limit hit (429) for %s; sleeping 60s", url)
             time.sleep(60)
-            return None # Skip this page request
+            return None
         response.raise_for_status()
         return response.text
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         logger.warning("Failed to fetch %s: %s", url, exc)
         return None
 
-# ----------------------
-# Extract Links
-# ----------------------
-def parse_archive_page(html: str) -> List[str]:
-    soup = BeautifulSoup(html, "html.parser")
-    links = []
-    # Updated selector based on The Batch structure
-    for a in soup.select("article a[href^='/the-batch/issue']"):
-        href = a.get("href")
-        if href:
-            full_url = urljoin(BASE_URL, href)
-            links.append(full_url)
-    return list(set(links))
 
-# ----------------------
-# Download Image
-# ----------------------
+def parse_archive_page(html: str) -> List[str]:
+    """Extract article links from an archive page."""
+    soup = BeautifulSoup(html, "html.parser")
+    links: List[str] = []
+
+    for anchor in soup.select("article a[href^='/the-batch/issue']"):
+        href = anchor.get("href")
+        if not href:
+            continue
+        links.append(urljoin(BASE_URL, href))
+
+    # De‑duplicate while preserving order
+    seen: set[str] = set()
+    unique_links: List[str] = []
+    for link in links:
+        if link in seen:
+            continue
+        seen.add(link)
+        unique_links.append(link)
+    return unique_links
+
+
 def download_image(url: str, dest_dir: Path = IMAGES_DIR) -> Optional[Path]:
+    """Download an image and return the local path, or None on failure."""
     dest_dir.mkdir(parents=True, exist_ok=True)
-    # Basic cleanup of filename
+
     filename = url.split("/")[-1].split("?")[0]
-    if not filename or len(filename) > 50: filename = "image.jpg"
-    
+    if not filename or len(filename) > 50:
+        filename = "image.jpg"
+
     dst = dest_dir / filename
-    if dst.exists(): return dst
+    if dst.exists():
+        return dst
 
     try:
-        r = requests.get(url, headers=HEADERS, stream=True, timeout=20)
-        r.raise_for_status()
-        with open(dst, "wb") as f:
-            for chunk in r.iter_content(1024):
-                f.write(chunk)
+        response = requests.get(url, headers=HEADERS, stream=True, timeout=20)
+        response.raise_for_status()
+        with open(dst, "wb") as handle:
+            for chunk in response.iter_content(1024):
+                handle.write(chunk)
         return dst
-    except Exception:
+    except Exception as exc: 
+        logger.warning("Failed to download image %s: %s", url, exc)
         return None
 
-# ----------------------
-# Scrape Single Article
-# ----------------------
+
 def scrape_article(url: str) -> Optional[BatchArticle]:
+    """Scrape a single article URL into a BatchArticle instance."""
+    config = Config()
+    config.browser_user_agent = HEADERS["User-Agent"]
+    config.request_timeout = 20
+
+    article = Article(url, config=config)
     try:
-        # Pass headers to Newspaper so it looks like a browser
-        config = Config()
-        config.browser_user_agent = HEADERS["User-Agent"]
-        config.request_timeout = 20
-        
-        article = Article(url, config=config)
         article.download()
         article.parse()
-        
-        # Validation: Ignore empty articles
-        if not article.text or len(article.text) < 100:
-            return None
-
-        return BatchArticle(
-            url=url,
-            title=article.title or "",
-            text=article.text or "",
-            top_image_url=article.top_image,
-        )
-    except Exception as exc:
-        # Don't crash on individual article failures
+    except Exception as exc: 
+        logger.warning("Failed to parse article %s: %s", url, exc)
         return None
 
-# ----------------------
-# Main Loop
-# ----------------------
+    if not article.text or len(article.text) < 100:
+        # Ignore empty or trivially short articles.
+        return None
+
+    return BatchArticle(
+        url=url,
+        title=article.title or "",
+        text=article.text or "",
+        top_image_url=article.top_image,
+    )
+
+
 def scrape_batch_archive(limit: int = 10) -> None:
+    """Walk the Batch archive and persist up to `limit` articles to disk."""
     articles: List[BatchArticle] = []
     page = 1
-    
-    # Safety: Stop if we check too many pages without finding articles
-    empty_pages_count = 0 
-    
-    while len(articles) < limit and empty_pages_count < 5:
+    empty_pages_in_a_row = 0
+
+    while len(articles) < limit and empty_pages_in_a_row < 5:
         current_url = f"{BATCH_ARCHIVE_URL}?page={page}" if page > 1 else BATCH_ARCHIVE_URL
-        logger.info(f"Checking archive page {page}...")
-        
+        logger.info("Checking archive page %s", page)
+
         html = fetch_html(current_url)
         if not html:
-            empty_pages_count += 1
+            empty_pages_in_a_row += 1
             page += 1
             continue
-            
+
         page_links = parse_archive_page(html)
         if not page_links:
-            logger.info("No links found on this page.")
-            empty_pages_count += 1
+            logger.info("No links found on archive page %s", page)
+            empty_pages_in_a_row += 1
             break
-            
-        logger.info(f"Found {len(page_links)} links. Scraping...")
-        
-        articles_added_on_page = 0
+
+        logger.info("Found %d candidate links on page %s", len(page_links), page)
+
+        added_on_page = 0
         for url in page_links:
-            if len(articles) >= limit: break
-            if any(a.url == url for a in articles): continue
+            if len(articles) >= limit:
+                break
+            if any(article.url == url for article in articles):
+                continue
 
-            art = scrape_article(url)
-            if art:
-                # Download image
-                if art.top_image_url:
-                    local = download_image(art.top_image_url)
-                    art.local_image_path = str(local) if local else None
-                
-                articles.append(art)
-                articles_added_on_page += 1
-                logger.info(f"Saved [{len(articles)}/{limit}]: {art.title}")
-                
-                # IMPORTANT: Random sleep to behave like a human
-                time.sleep(random.uniform(2.0, 5.0)) 
-        
-        if articles_added_on_page == 0:
-            empty_pages_count += 1
-        else:
-            empty_pages_count = 0 # Reset if we found something
+            scraped = scrape_article(url)
+            if not scraped:
+                continue
 
+            if scraped.top_image_url:
+                local_image = download_image(scraped.top_image_url)
+                scraped.local_image_path = str(local_image) if local_image else None
+
+            articles.append(scraped)
+            added_on_page += 1
+            logger.info("Saved article %d/%d: %s", len(articles), limit, scraped.title)
+
+            # Avoid hammering the site.
+            time.sleep(random.uniform(2.0, 5.0))
+
+        empty_pages_in_a_row = 0 if added_on_page else empty_pages_in_a_row + 1
         page += 1
 
-    # Save
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     out_path = RAW_DIR / "articles.json"
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump([asdict(a) for a in articles], f, ensure_ascii=False, indent=2)
-    
-    logger.info(f"Completed. Saved {len(articles)} articles to {out_path}")
+    with open(out_path, "w", encoding="utf-8") as handle:
+        json.dump([asdict(article) for article in articles], handle, ensure_ascii=False, indent=2)
+
+    logger.info("Completed. Saved %d articles to %s", len(articles), out_path)
+
 
 if __name__ == "__main__":
-    # Limit set to 50, but it will respect current file if we were appending (simple overwrite here)
     scrape_batch_archive(limit=50)

@@ -9,9 +9,9 @@ try:
     from openai import APIConnectionError, APITimeoutError
     _RETRYABLE_EXCEPTIONS = (APIConnectionError, APITimeoutError, ConnectionError)
 except ImportError:
-    APIConnectionError = Exception  # type: ignore
-    APITimeoutError = Exception  # type: ignore
-    _RETRYABLE_EXCEPTIONS = (ConnectionError,)  # built-in only
+    APIConnectionError = Exception  
+    APITimeoutError = Exception  
+    _RETRYABLE_EXCEPTIONS = (ConnectionError,)
 
 from src.config import LLM_MODEL
 
@@ -67,9 +67,6 @@ def generate_answer(
     include_images: bool = False,
     system_prompt: Optional[str] = None,
 ):
-    """
-    Generate an answer grounded in retrieved context.
-    """
     chosen_model = model or LLM_MODEL
 
     text_context = "### RETRIEVED TEXT CONTEXT\n"

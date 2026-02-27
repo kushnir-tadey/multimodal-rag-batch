@@ -1,23 +1,19 @@
 import json
-import random
 import os
+import random
 from pathlib import Path
-from openai import OpenAI
-from dotenv import load_dotenv
 
-# Load Environment
+from dotenv import load_dotenv
+from openai import OpenAI
+
 load_dotenv()
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-# Paths
 PROCESSED_DATA_PATH = Path("data/processed/articles_clean.json")
 OUTPUT_PATH = Path("data/golden_dataset.json")
 
+
 def generate_qa_pairs(text, title, num_questions=3):
-    """
-    Uses GPT-4o to generate specific, high-quality questions and answers
-    based strictly on the provided text.
-    """
     text_sample = text[:10000] if len(text) > 10000 else text
     
     prompt = f"""
@@ -96,7 +92,7 @@ def main():
         if qa_pairs:
             for qa in qa_pairs:
                 entry = {
-                    "index": len(dataset),  # 0-based; matches --indices in evaluate
+                    "index": len(dataset),  
                     "question": qa['question'],
                     "ground_truth": qa['ground_truth'],
                     "source_title": art.get('title'),
@@ -110,7 +106,6 @@ def main():
             print(f"   Reached target of {target_count} questions!")
             break
 
-    # Save
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(dataset, f, indent=2, ensure_ascii=False)
 

@@ -1,29 +1,25 @@
-import streamlit as st
 import json
-import matplotlib.pyplot as plt
-import seaborn as sns
-import pandas as pd
 import os
-import numpy as np
-from pathlib import Path
-from collections import Counter
 import re
+from collections import Counter
+from pathlib import Path
 
-# --- NLP Libraries ---
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import streamlit as st
 import nltk
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from sklearn.feature_extraction.text import CountVectorizer
 
-# Page Config
 st.set_page_config(page_title="RAG Analytics", layout="wide")
-st.title("📊 System Analytics")
-st.markdown("Deep dive into **Content Trends** and **Structural Health**.")
+st.title("System Analytics")
+st.markdown("Content trends and structural health.")
 
-# --- 1. NLP Setup (Auto-Download) ---
 @st.cache_resource
 def setup_nltk():
-    """Ensure necessary NLTK data is downloaded."""
     resources = ['stopwords', 'wordnet', 'omw-1.4', 'punkt']
     for r in resources:
         try:
@@ -36,10 +32,9 @@ def setup_nltk():
 
 setup_nltk()
 
-# --- 2. Load Data ---
 current_file = Path(__file__).resolve()
-project_root = current_file.parent.parent.parent.parent 
-DATA_PATH = project_root / 'data' / 'processed' / 'articles_clean.json'
+project_root = current_file.parent.parent.parent.parent
+DATA_PATH = project_root / "data" / "processed" / "articles_clean.json"
 
 @st.cache_data
 def load_data():
@@ -51,11 +46,9 @@ def load_data():
 data = load_data()
 
 if not data:
-    st.error(f"❌ Could not find data at: `{DATA_PATH}`")
+    st.error(f"Could not find data at: {DATA_PATH}")
     st.stop()
 
-# --- 3. Compute Metrics ---
-# Content Processing
 @st.cache_data
 def get_processed_corpus(data):
     lemmatizer = WordNetLemmatizer()
@@ -70,21 +63,17 @@ def get_processed_corpus(data):
         processed_docs.append(" ".join(clean_words))
     return processed_docs
 
-# Structural Processing
 chunk_counts_per_article = [len(a.get('chunks', [])) for a in data]
 total_chunks = sum(chunk_counts_per_article)
 
-# Calculate Word Counts per Chunk
 all_chunk_word_counts = []
 for article in data:
-    for chunk in article.get('chunks', []):
-        # Split by whitespace to count words
+    for chunk in article.get("chunks", []):
         word_count = len(chunk.split())
         all_chunk_word_counts.append(word_count)
 
 mean_chunk_size = np.mean(all_chunk_word_counts) if all_chunk_word_counts else 0
 
-# --- 4. Display Top-Level Metrics ---
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     st.metric("Total Articles", len(data))
@@ -96,8 +85,6 @@ with c4:
     st.metric("Mean Words/Chunk", f"{mean_chunk_size:.0f} words")
 
 st.divider()
-
-# --- 5. Visualization Tabs ---
 tab_content, tab_structure = st.tabs(["📈 Content Trends", "🏗️ Structural Health"])
 
 # === TAB 1: Content (N-Grams) ===
@@ -167,9 +154,8 @@ with tab_structure:
         ax2.set_ylabel("Chunk Frequency")
         st.pyplot(fig2)
 
-# --- 6. Data Inspector ---
 st.divider()
-st.subheader("🔍 Data Inspector")
+st.subheader("Data inspector")
 
 items_per_page = 10
 total_pages = (len(data) + items_per_page - 1) // items_per_page
@@ -182,7 +168,7 @@ end_idx = start_idx + items_per_page
 batch = data[start_idx:end_idx]
 
 for item in batch:
-    with st.expander(f"📄 {item.get('title', 'No Title')}", expanded=False):
+    with st.expander(item.get("title", "No Title"), expanded=False):
         st.markdown(f"**Source:** [{item.get('url', '#')}]({item.get('url', '#')})")
         
         # Show chunk stats for this specific article

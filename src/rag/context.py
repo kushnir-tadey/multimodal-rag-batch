@@ -4,16 +4,8 @@ from typing import Any, Dict, List, Tuple
 
 
 def process_results_for_llm(results: List[Dict[str, Any]], *, max_text_chunks: int = 75) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """
-    Convert raw retriever results into:
-      1) `unique_docs_list`: [{id, title, url}] for UI citations
-      2) `llm_context`: one aggregated text item per unique URL
-
-    Notes:
-    - Only text items are used for LLM grounding (images are displayed in the UI separately).
-    - Aggregation reduces repeated citations and keeps the prompt smaller.
-    """
-    unique_docs_map: Dict[str, Dict[str, Any]] = {}  # url -> {id, title, url, content_parts}
+    """Aggregate retriever results by URL: returns (unique_docs_list for citations, llm_context for the prompt)."""
+    unique_docs_map: Dict[str, Dict[str, Any]] = {}
     unique_docs_list: List[Dict[str, Any]] = []
 
     text_results = [item for item in results if item.get("type") == "text"]

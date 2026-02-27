@@ -1,28 +1,27 @@
 import json
 import os
 import sys
-import pandas as pd
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from dotenv import load_dotenv
+import pandas as pd
 from datasets import Dataset
+from dotenv import load_dotenv
 from ragas import evaluate
 from ragas.metrics import (
-    faithfulness,
     answer_relevancy,
     context_precision,
     context_recall,
+    faithfulness,
 )
 
-from src.rag.retriever import MultimodalRetriever
-from src.rag.generator import generate_answer
-from src.rag.context import process_results_for_llm
 from src.evaluation.analyze_faithfulness import analyze_faithfulness
+from src.rag.context import process_results_for_llm
+from src.rag.generator import generate_answer
+from src.rag.retriever import MultimodalRetriever
 
 load_dotenv()
 
-# Paths
 DATASET_PATH = Path("data/golden_dataset.json")
 RESULTS_PATH = Path("data/evaluation_results.csv")
 FAITHFULNESS_BREAKDOWN_PATH = Path("data/faithfulness_breakdowns.json")
@@ -37,10 +36,6 @@ def run_ragas_evaluation(
     include_breakdown: bool = False,
     verbose: bool = True,
 ) -> Tuple[pd.DataFrame, List[dict]]:
-    """
-    Run RAG evaluation for the given golden dataset indices.
-    Returns (RAGAS DataFrame, faithfulness_breakdowns list).
-    """
     if retriever is None:
         retriever = MultimodalRetriever()
 
@@ -164,7 +159,6 @@ if __name__ == "__main__":
                 print("Error: --indices requires comma-separated numbers (e.g., --indices 0,1,2)")
                 sys.exit(1)
         elif sys.argv[1].isdigit():
-            # Simple case: just provide a single index
             question_indices = [int(sys.argv[1])]
         else:
             print("Usage:")

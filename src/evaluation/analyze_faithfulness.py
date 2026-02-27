@@ -1,24 +1,15 @@
-"""
-Detailed Faithfulness Analysis Tool
-Shows claim-by-claim verification to help users understand and verify RAGAS faithfulness scores.
-"""
-
 import json
 import os
-from pathlib import Path
-from typing import List, Dict, Any, Tuple
-from openai import OpenAI
+from typing import Any, Dict, List, Tuple
+
 from dotenv import load_dotenv
+from openai import OpenAI
 
 load_dotenv()
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
 def extract_claims(answer: str) -> List[str]:
-    """
-    Extract individual factual claims from the answer.
-    Similar to what RAGAS does internally.
-    """
     prompt = f"""
     Extract all individual factual claims from the following answer.
     Each claim should be a single, verifiable statement.
@@ -39,29 +30,21 @@ def extract_claims(answer: str) -> List[str]:
             temperature=0.0
         )
         result = json.loads(response.choices[0].message.content)
-        # Handle different response formats
         if "claims" in result:
             return result["claims"]
         elif isinstance(result, list):
             return result
         else:
-            # Fallback: simple sentence splitting
             sentences = [s.strip() for s in answer.split('.') if s.strip() and len(s.strip()) > 10]
-            return sentences[:10]  # Limit to avoid too many claims
+            return sentences[:10]
     except Exception as e:
-        print(f"Error extracting claims: {e}")
-        # Fallback: simple sentence splitting
+        print("Error extracting claims:", e)
         sentences = [s.strip() for s in answer.split('.') if s.strip() and len(s.strip()) > 10]
         return sentences[:10]
 
 
 def verify_claim_against_context(claim: str, contexts: List[str]) -> Tuple[bool, str, int]:
-    """
-    Verify if a claim is supported by the context.
-    Returns: (is_supported, supporting_evidence, context_index)
-    """
-    # Truncate contexts to avoid token limits
-    truncated_contexts = [ctx[:800] for ctx in contexts[:10]]  # Limit to first 10 contexts, 800 chars each
+    truncated_contexts = [ctx[:800] for ctx in contexts[:10]]
     
     prompt = f"""
     Determine if the following claim can be inferred or directly supported by the provided context.
@@ -123,7 +106,6 @@ def analyze_faithfulness(question: str, answer: str, contexts: List[str]) -> Dic
         else:
             unsupported_claims.append(claim_result)
     
-    # Step 3: Calculate Faithfulness
     total_claims = len(claims)
     supported_count = len(verified_claims)
     faithfulness_score = supported_count / total_claims if total_claims > 0 else 0.0
@@ -139,5 +121,5 @@ def analyze_faithfulness(question: str, answer: str, contexts: List[str]) -> Dic
             "verified": verified_claims,
             "unsupported": unsupported_claims
         },
-        "contexts": contexts[:5]  # Store first 5 contexts for reference
+        "contexts": contexts[:5]
     }

@@ -31,3 +31,4 @@ lxml_html_clean
 #Evaluation
 ragas==0.2.10
 datasets
+deepeval
