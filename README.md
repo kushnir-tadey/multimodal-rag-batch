@@ -25,22 +25,62 @@ The easiest way to run the app. No Python installation required.
     ```
 
 2.  **Configure Environment:**
-    Create a `.env` file in the root folder. You must add your OpenAI key, but you can also configure the models used:
-    ```ini
-    # Required
-    OPENAI_API_KEY="sk-..."
+    Create a `.env` file in the project root. You can choose which embedding models and LLM to use; the app and indexer read these at runtime.
 
-    # Optional (Defaults)
-    TEXT_EMBEDDING_MODEL="text-embedding-3-small" 
-    IMAGE_EMBEDDING_MODEL="ViT-B-16-SigLIP"       IMAGE_EMBEDDING_PRETRAINED="webli"             
-    LLM_MODEL="gpt-4o-mini"                        
+    **Required:**
+    ```ini
+    OPENAI_API_KEY="sk-..."
     ```
+    (Needed for answer generation; also for text embeddings if you use the OpenAI backend.)
+
+    **Optional — pick models and index location:**
+
+    | Variable | Description | Example values |
+    |----------|--------------|----------------|
+    | `TEXT_EMBEDDING_MODEL` | Text embedding model name | `text-embedding-3-small` (OpenAI), `BAAI/bge-m3` (SentenceTransformers) |
+    | `TEXT_EMBEDDING_BACKEND` | Backend for text embeddings | `openai` or `sentence_transformers` (must match the model) |
+    | `IMAGE_EMBEDDING_MODEL` | Image encoder name | `ViT-B-16-SigLIP` |
+    | `IMAGE_EMBEDDING_PRETRAINED` | Pretrained weights for image model | `webli` |
+    | `LLM_MODEL` | Model for generating answers | `gpt-4o-mini` |
+    | `FAISS_INDEX_SUBDIR` | Subfolder under `data/faiss_index/` for this config | e.g. `bge-m3_siglip-b16`, or leave empty for default index |
+    | `RUN_EVALUATION` | (Docker only) Run RAG evaluation before starting the app | `1`, `true`, or `yes` to run; unset to skip |
+
+    **Example — OpenAI text embeddings (default):**
+    ```ini
+    OPENAI_API_KEY="sk-..."
+    TEXT_EMBEDDING_MODEL="text-embedding-3-small"
+    TEXT_EMBEDDING_BACKEND="openai"
+    IMAGE_EMBEDDING_MODEL="ViT-B-16-SigLIP"
+    IMAGE_EMBEDDING_PRETRAINED="webli"
+    LLM_MODEL="gpt-4o-mini"
+    ```
+
+    **Example — SentenceTransformers text embeddings:**
+    ```ini
+    OPENAI_API_KEY="sk-..."
+    TEXT_EMBEDDING_MODEL="BAAI/bge-m3"
+    TEXT_EMBEDDING_BACKEND="sentence_transformers"
+    FAISS_INDEX_SUBDIR="bge-m3_siglip-b16"
+    IMAGE_EMBEDDING_MODEL="ViT-B-16-SigLIP"
+    IMAGE_EMBEDDING_PRETRAINED="webli"
+    LLM_MODEL="gpt-4o-mini"
+    ```
+
+    If you change the embedding model or backend, set `FAISS_INDEX_SUBDIR` (or leave it blank to use the default index path) and **re-run the indexer** so the FAISS index matches the chosen model.
 
 3.  **Open Docker and run:**
     ```bash
     docker compose up --build
     ```
     *The app will automatically index the data and launch.*
+
+    **Optional — run evaluation on startup:**  
+    To run RAG evaluation (golden dataset generation + RAGAS metrics) before Streamlit starts, add to your `.env` in the **same folder as `docker-compose.yml`**:
+    ```ini
+    RUN_EVALUATION=1
+    ```
+    Accepted values: `1`, `true`, or `yes` (case-insensitive). Evaluation runs only if `data/processed/articles_clean.json` exists (i.e. after the indexer has run at least once). Results are written to `data/evaluation_results.csv` and appear on the **Evaluation** page after you click "Reload results from disk."  
+    Leave `RUN_EVALUATION` unset or remove it to skip evaluation and start the app as soon as indexing is done.
 
 4.  **Open:** [http://localhost:8501](http://localhost:8501)
 
@@ -103,6 +143,9 @@ Results are saved to `data/experiments/`. Run notebooks to reproduce config sele
 If you prefer to run components individually without Docker, follow these steps:
 
 ### 1. Environment Setup
+
+Create and activate a virtual environment, then install dependencies:
+
 ```bash
 # Create and activate virtual environment
 python -m venv venv
@@ -112,26 +155,27 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
-# Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-2. Usage Pipeline
-Step 1: Scrape Data Fetches articles and downloads images to data/images/.
+Create a `.env` file in the project root with the same variables as in **Quick Start** (see the table and examples above). At minimum set `OPENAI_API_KEY`; optionally set `TEXT_EMBEDDING_MODEL`, `TEXT_EMBEDDING_BACKEND`, `FAISS_INDEX_SUBDIR`, and the image/LLM options. If you change embedding config, re-run the indexer after scraping.
+
+### 2. Usage Pipeline
+
+**Step 1 — Scrape data:** Fetches articles and downloads images to `data/images/`.
 
 ```bash
 python -m src.scraping.batch_scraper
 ```
 
-Step 2: Index Data Cleans text, embeds content, and builds the FAISS vector database.
+**Step 2 — Index data:** Cleans text, embeds content, and builds the FAISS vector database.
 
 ```bash
 python -m src.indexing.indexer
 ```
 
-Step 3: Run the App 
-Launches the web interface.
+**Step 3 — Run the app:** Launches the web interface.
 
 ```bash
 streamlit run src/ui/app.py

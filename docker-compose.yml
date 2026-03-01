@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   rag-app:
     build: .
@@ -13,15 +11,33 @@ services:
       - .env
     command: >
       sh -c "
-        if [ ! -f data/faiss_index/text.index ]; then
+        cd /app;
+        SUBDIR=$${FAISS_INDEX_SUBDIR:-};
+        if [ -n \"$$SUBDIR\" ]; then
+          INDEX_PATH=data/faiss_index/$$SUBDIR/text.index;
+        else
+          INDEX_PATH=data/faiss_index/text.index;
+        fi;
+        if [ ! -f \"$$INDEX_PATH\" ]; then
           echo 'First run detected! Initializing data...';
           echo '1. Running Scraper...';
           python -m src.scraping.batch_scraper;
           echo '2. Running Indexer...';
           python -m src.indexing.indexer;
         else
-          echo 'Data found. Skipping initialization.';
-        fi &&
-        echo 'Launching Streamlit...' &&
-        streamlit run src/ui/app.py
+          echo 'Index found. Skipping initialization.';
+        fi;
+        RUN_EVAL=$${RUN_EVALUATION:-};
+        if [ -n \"$$RUN_EVAL\" ] && echo \"$$RUN_EVAL\" | grep -qiE '^(1|true|yes)$'; then
+          echo 'Running evaluation (generate_dataset + RAGAS)...';
+          if [ ! -f data/processed/articles_clean.json ]; then
+            echo 'WARNING: data/processed/articles_clean.json missing. Skipping evaluation (run indexer first).';
+          else
+            python -m src.evaluation.generate_dataset || echo 'generate_dataset failed.';
+            python -m src.evaluation.evaluate --all || echo 'evaluate --all failed.';
+            echo 'Evaluation done. Results in data/evaluation_results.csv';
+          fi;
+        fi;
+        echo 'Launching Streamlit...';
+        exec streamlit run src/ui/app.py --server.address=0.0.0.0
       "

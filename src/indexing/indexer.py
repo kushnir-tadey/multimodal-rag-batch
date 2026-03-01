@@ -59,19 +59,28 @@ def build_multimodal_index(
     image_metadata_path = output_dir / "image_metadata.json"
 
     _text_model = text_model or os.getenv("TEXT_EMBEDDING_MODEL", TEXT_EMBEDDING_MODEL)
-    _text_backend: Backend = text_backend if text_backend is not None else "openai"
+    _text_backend: Backend = (
+        text_backend
+        if text_backend is not None
+        else os.getenv("TEXT_EMBEDDING_BACKEND", "openai")
+    )
     _image_model = image_model or os.getenv("IMAGE_EMBEDDING_MODEL", IMAGE_EMBEDDING_MODEL)
     _image_pretrained = image_pretrained or os.getenv(
         "IMAGE_EMBEDDING_PRETRAINED", IMAGE_EMBEDDING_PRETRAINED
     )
 
-    logger.info("Text backend %s, model %s; image %s (%s)", _text_backend, _text_model, _image_model, _image_pretrained)
+    logger.info(
+        "Text backend %s, model %s; image %s (%s)",
+        _text_backend,
+        _text_model,
+        _image_model,
+        _image_pretrained,
+    )
     siglip_model, _, siglip_preprocess = open_clip.create_model_and_transforms(
         _image_model,
         pretrained=_image_pretrained,
     )
-    siglip_tokenizer = open_clip.get_tokenizer(_image_model)
-    
+
     chunker = Chunker(chunk_size=1000, chunk_overlap=200)
 
     raw_articles = load_data(RAW_DATA_PATH)
@@ -115,13 +124,13 @@ def build_multimodal_index(
         if raw_img_path:
             clean_filename = str(raw_img_path).replace("\\", "/").split("/")[-1]
             clean_image_path = DATA_DIR / "images" / clean_filename
-            
+
             if clean_image_path.exists():
                 try:
                     img = Image.open(clean_image_path).convert("RGB")
                     img_tensor = siglip_preprocess(img)
                     image_tensors.append(img_tensor)
-                    
+
                     image_metadata.append({
                         "id": doc_id_counter,
                         "type": "image",
@@ -174,4 +183,5 @@ def build_multimodal_index(
     logger.info("Indexing complete")
 
 if __name__ == "__main__":
-    build_multimodal_index()
+    output_subdir = (os.getenv("FAISS_INDEX_SUBDIR") or "").strip() or None
+    build_multimodal_index(output_subdir=output_subdir)

@@ -15,7 +15,6 @@ from ragas.metrics import (
     faithfulness,
 )
 
-from src.evaluation.analyze_faithfulness import analyze_faithfulness
 from src.rag.context import process_results_for_llm
 from src.rag.generator import generate_answer
 from src.rag.retriever import MultimodalRetriever
@@ -24,7 +23,6 @@ load_dotenv()
 
 DATASET_PATH = Path("data/golden_dataset.json")
 RESULTS_PATH = Path("data/evaluation_results.csv")
-FAITHFULNESS_BREAKDOWN_PATH = Path("data/faithfulness_breakdowns.json")
 
 
 def run_ragas_evaluation(
@@ -33,9 +31,8 @@ def run_ragas_evaluation(
     *,
     system_prompt: Optional[str] = None,
     retriever: Optional[MultimodalRetriever] = None,
-    include_breakdown: bool = False,
     verbose: bool = True,
-) -> Tuple[pd.DataFrame, List[dict]]:
+) -> pd.DataFrame:
     if retriever is None:
         retriever = MultimodalRetriever()
 
@@ -43,7 +40,6 @@ def run_ragas_evaluation(
     answers = []
     contexts = []
     ground_truths = []
-    faithfulness_breakdowns = []
 
     for idx in indices:
         if idx < 0 or idx >= len(golden_data):
@@ -70,20 +66,6 @@ def run_ragas_evaluation(
         contexts.append(retrieved_text_list)
         ground_truths.append(ground_truth)
 
-        if include_breakdown:
-            try:
-                breakdown = analyze_faithfulness(
-                    query, generated_answer, retrieved_text_list
-                )
-                faithfulness_breakdowns.append(breakdown)
-                if verbose:
-                    print(
-                        f"      Breakdown: {breakdown['supported_claims']}/{breakdown['total_claims']} claims supported"
-                    )
-            except Exception as e:
-                if verbose:
-                    print(f"      Warning: Could not generate breakdown: {e}")
-
     data_dict = {
         "question": questions,
         "answer": answers,
@@ -97,9 +79,10 @@ def run_ragas_evaluation(
     metrics = [faithfulness, answer_relevancy, context_precision, context_recall]
     results = evaluate(dataset=dataset, metrics=metrics)
     df = results.to_pandas()
+    df["contexts"] = [json.dumps(c) for c in contexts]
     if "faithfulness" in df.columns:
         df["hallucination_rate"] = 1.0 - df["faithfulness"]
-    return df, faithfulness_breakdowns
+    return df
 
 
 def run_evaluation(question_indices=None, all_questions=False):
@@ -126,10 +109,9 @@ def run_evaluation(question_indices=None, all_questions=False):
         print("Evaluating 1 question (default)")
         print("  Use --all to evaluate all questions, or --indices 0,1,2")
 
-    df, faithfulness_breakdowns = run_ragas_evaluation(
+    df = run_ragas_evaluation(
         golden_data,
         indices_to_evaluate,
-        include_breakdown=True,
         verbose=True,
     )
 
@@ -138,13 +120,7 @@ def run_evaluation(question_indices=None, all_questions=False):
     df.to_csv(RESULTS_PATH, index=False)
     print(f"Results saved to: {RESULTS_PATH}")
 
-    if faithfulness_breakdowns:
-        with open(FAITHFULNESS_BREAKDOWN_PATH, "w", encoding="utf-8") as f:
-            json.dump(faithfulness_breakdowns, f, indent=2, ensure_ascii=False)
-        print(f"Detailed faithfulness breakdowns saved to: {FAITHFULNESS_BREAKDOWN_PATH}")
-
 if __name__ == "__main__":
-    # Parse command-line arguments
     question_indices = None
     all_questions = False
     

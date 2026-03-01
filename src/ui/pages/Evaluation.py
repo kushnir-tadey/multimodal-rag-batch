@@ -21,65 +21,45 @@ st.markdown("**RAG Quality Metrics** - Performance analysis using RAGAS")
 current_file = Path(__file__).resolve()
 project_root = current_file.parent.parent.parent.parent
 RAGAS_RESULTS_PATH = project_root / 'data' / 'evaluation_results.csv'
-CONFIDENT_RESULTS_PATH = project_root / 'data' / 'confident_evaluation_results.csv'
-GOLDEN_DATASET_PATH = project_root / 'data' / 'golden_dataset.json'
 
-def _normalize_confident_df(raw):
+
+def _normalize_ragas_df(raw):
     df = raw.copy()
     renames = {
-        'question': 'user_input',
-        'actual_output': 'response',
-        'expected_output': 'reference',
-        'answerrelevancy': 'answer_relevancy',
-        'contextualprecision': 'context_precision',
-        'contextualrecall': 'context_recall',
+        "question": "user_input",
+        "answer": "response",
+        "ground_truth": "reference",
+        "contexts": "retrieval_contexts",
     }
     for old, new in renames.items():
         if old in df.columns:
             df[new] = df[old]
-    if 'faithfulness' in df.columns and 'hallucination_rate' not in df.columns:
-        df['hallucination_rate'] = 1.0 - df['faithfulness']
+    if "faithfulness" in df.columns and "hallucination_rate" not in df.columns:
+        df["hallucination_rate"] = 1.0 - df["faithfulness"]
     return df
 
+
 @st.cache_data
-def load_evaluation_results(_cache_key_ragas, _cache_key_confident):
-    ragas_df = None
-    if RAGAS_RESULTS_PATH.exists():
-        try:
-            ragas_df = pd.read_csv(RAGAS_RESULTS_PATH)
-        except Exception:
-            pass
-    confident_df = None
-    if CONFIDENT_RESULTS_PATH.exists():
-        try:
-            raw = pd.read_csv(CONFIDENT_RESULTS_PATH)
-            confident_df = _normalize_confident_df(raw)
-        except Exception:
-            pass
-    return ragas_df, confident_df
+def load_ragas_results(_cache_key_ragas):
+    if not RAGAS_RESULTS_PATH.exists():
+        return None
+    try:
+        raw = pd.read_csv(RAGAS_RESULTS_PATH)
+        return _normalize_ragas_df(raw)
+    except Exception:
+        return None
 
 if st.button("Reload results from disk", help="Use after running evaluate --all to see all questions"):
-    load_evaluation_results.clear()
+    load_ragas_results.clear()
     st.rerun()
 
 _cache_ragas = RAGAS_RESULTS_PATH.stat().st_mtime if RAGAS_RESULTS_PATH.exists() else 0
-_cache_confident = CONFIDENT_RESULTS_PATH.stat().st_mtime if CONFIDENT_RESULTS_PATH.exists() else 0
-ragas_df, confident_df = load_evaluation_results(_cache_ragas, _cache_confident)
+df = load_ragas_results(_cache_ragas)
 
-sources = []
-if ragas_df is not None and not ragas_df.empty:
-    sources.append(("RAGAS", ragas_df))
-if confident_df is not None and not confident_df.empty:
-    sources.append(("Confident AI", confident_df))
-
-if not sources:
-    st.warning("No evaluation results found.")
-    st.info("**To generate results:**\n1. RAGAS: `python -m src.evaluation.evaluate --all`\n2. Confident AI: `python -m src.evaluation.evaluate_confident --all`")
+if df is None or df.empty:
+    st.warning("No RAGAS evaluation results found.")
+    st.info("To generate results, run: `python -m src.evaluation.evaluate --all`")
     st.stop()
-
-source_labels = [s[0] for s in sources]
-selected_source = st.radio("Results source", source_labels, horizontal=True)
-df = next(d for label, d in sources if label == selected_source)
 
 metric_labels = {
     'faithfulness': 'Faithfulness',
@@ -337,4 +317,4 @@ if len(filtered_df) > 0:
                 with st.expander(f"Chunk {i}: {preview}", expanded=False):
                     st.text_area("Content", str(ctx), height=180, disabled=True, label_visibility="collapsed", key=f"retrieval_ctx_{selected_row_display}_{i}")
         else:
-            st.caption("No retrieval context for this row. Re-run Confident AI evaluation to include it.")
+            st.caption("No retrieval context for this row.")

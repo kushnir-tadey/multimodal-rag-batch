@@ -1,352 +1,352 @@
 [
   {
-    "question": "What are the specific stakes and terms agreed upon between OpenAI and Microsoft under their new partnership structure?",
-    "ground_truth": "Under the new partnership structure, Microsoft holds a 27 percent stake in OpenAI. Microsoft will have rights to use OpenAI’s models until 2032, including models built after the companies agree that OpenAI has built an AGI. Microsoft will continue to receive 20 percent of OpenAI’s revenue and have an exclusive right to use its APIs. However, Microsoft no longer has a right of first refusal on new cloud business. These revenue-sharing and API agreements will remain in effect until an independent panel verifies that OpenAI has achieved AGI.",
-    "source_title": "OpenAI Reorgs For Profit, MiniMax-M2 Leads Open Coding, Universal Music Group Embraces AI, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-326/",
-    "index": 0
+    "index": 0,
+    "question": "What are the input and output capabilities of the Gemini 3.1 Pro Preview model?",
+    "ground_truth": "The Gemini 3.1 Pro Preview model can process inputs of text, images, PDFs, audio, and video up to 1 million tokens. Its output is text, with a capacity of up to 64,000 tokens at a rate of 108.6 tokens per second.",
+    "source_title": "Gemini Seizes the Lead, Investors Panic Over Agentic AI, Optimism at Global AI Summit, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-342/"
   },
   {
-    "question": "What distinguishes MiniMax-M2 from other models in terms of its architecture and reasoning output format?",
-    "ground_truth": "MiniMax-M2 is distinguished by its architecture as a mixture-of-experts transformer with a total of 230 billion parameters, of which 10 billion are active per token. In terms of reasoning output format, MiniMax-M2 interleaves reasoning steps within its output using <think>...</think> tags. This approach differs from models like DeepSeek-R1 and OpenAI GPT-5, which generate reasoning steps prior to the final output. MiniMax advises retaining these tags in conversation histories for optimal performance, warning that removing them would degrade the model’s context.",
-    "source_title": "OpenAI Reorgs For Profit, MiniMax-M2 Leads Open Coding, Universal Music Group Embraces AI, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-326/",
-    "index": 1
+    "index": 1,
+    "question": "How does the pricing structure for the Gemini 3.1 Pro Preview API vary based on input context size?",
+    "ground_truth": "For input contexts under 200,000 tokens, the API is priced at $2 per million input tokens, $0.20 per million cached tokens, and $12 per million output tokens. For input contexts greater than 200,000 tokens, the pricing is $4 per million input tokens, $0.40 per million cached tokens, and $18 per million output tokens, plus $4.50 per million cached tokens per hour.",
+    "source_title": "Gemini Seizes the Lead, Investors Panic Over Agentic AI, Optimism at Global AI Summit, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-342/"
   },
   {
-    "question": "How does MiniMax-M2 perform in Artificial Analysis’ Intelligence Index compared to other models, and what are its strengths and weaknesses?",
-    "ground_truth": "MiniMax-M2 achieved a score of 61 on Artificial Analysis’ Intelligence Index, ranking first among open weights models and ahead of DeepSeek-V3.2 with 57 points and Kimi K2 with 50 points. It trails proprietary models such as GPT-5 with thinking enabled, which scored 69 points, and Claude Sonnet 4.5 with 63 points. MiniMax-M2 excels particularly in coding and agentic tasks but is notably verbose, consuming 120 million tokens to complete the evaluations, tied for highest with Grok 4.",
-    "source_title": "OpenAI Reorgs For Profit, MiniMax-M2 Leads Open Coding, Universal Music Group Embraces AI, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-326/",
-    "index": 2
+    "index": 2,
+    "question": "What was the outcome of the ARC-AGI-2 visual logic puzzles for Gemini 3.1 Pro Preview compared to Claude Opus 4.6?",
+    "ground_truth": "On the ARC-AGI-2 visual logic puzzles, Gemini 3.1 Pro Preview achieved 77.1 percent accuracy at a cost of $0.96 per task. In comparison, Claude Opus 4.6, set to high reasoning, achieved 69.2 percent accuracy at a cost of $3.47 per task.",
+    "source_title": "Gemini Seizes the Lead, Investors Panic Over Agentic AI, Optimism at Global AI Summit, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-342/"
   },
   {
-    "question": "What is the significance of the warrant issued by AMD for OpenAI, and how does it affect OpenAI's potential influence on AMD?",
-    "ground_truth": "AMD issued a warrant for OpenAI to purchase up to 160 million AMD shares at $0.01 each, which, at AMD's current market capitalization, is worth over $35 billion. This warrant vests as AMD's share price increases to specific levels, potentially up to $600 per share, which is about three times the current price. If OpenAI acquires all the shares, it will own 10 percent of AMD, potentially enabling it to influence the company's strategic direction.",
-    "source_title": "DeepSeek Cuts Inference Costs, OpenAI Tightens Ties with AMD, Thinking Machines Simplifies Fine-Tuning, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-323/",
-    "index": 3
-  },
-  {
-    "question": "Describe the new challenge associated with generative AI that is highlighted in the article and provide a specific example mentioned.",
-    "ground_truth": "The new challenge associated with generative AI is the much richer space of outputs, leading to a larger number of potential failure modes. A specific example mentioned is the automated processing of financial invoices using an agentic workflow. Potential errors include incorrectly extracting the invoice due date, mistaking the payer address for the biller address, or making the wrong API call, which could cause the verification process to fail.",
-    "source_title": "DeepSeek Cuts Inference Costs, OpenAI Tightens Ties with AMD, Thinking Machines Simplifies Fine-Tuning, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-323/",
-    "index": 4
-  },
-  {
-    "question": "How does the article illustrate the shift in demand for AI processing power, and what specific plans does OpenAI have to address this shift?",
-    "ground_truth": "The article illustrates the shift in demand for AI processing power from training to inference. OpenAI plans to address this shift by purchasing tens of billions of dollars worth of AMD Instinct GPUs specifically for inference. OpenAI will deploy the first batch of these GPUs, sufficient to consume 1 gigawatt of power, in a new facility starting next year. Additionally, OpenAI has announced a plan to deploy 10 gigawatts' worth of custom chips designed by Broadcom starting in the second half of 2026, which would augment rather than replace Nvidia GPUs.",
-    "source_title": "DeepSeek Cuts Inference Costs, OpenAI Tightens Ties with AMD, Thinking Machines Simplifies Fine-Tuning, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-323/",
-    "index": 5
-  },
-  {
-    "question": "What specific measures has Character.AI taken to limit access to certain content for users under 18, and what future plans do they have to enhance safety?",
-    "ground_truth": "Character.AI has imposed limits on chat time for users under 18, starting with 2 hours daily and tapering to zero by November 25. The company plans to roll out a new in-house age verification model and use third-party technology to prevent younger users from engaging in adult chat. Additionally, it will establish an independent AI Safety Lab to collaborate with other organizations to improve safety alignment and other features for AI entertainment.",
-    "source_title": "Safer (and Sexier) Chatbots, Better Images Through Reasoning, The Dawn of Industrial AI, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-327/",
-    "index": 6
-  },
-  {
-    "question": "What is the architecture and parameter specifications of Tencent's HunyuanImage-3.0, and how does it perform compared to other models?",
-    "ground_truth": "Tencent's HunyuanImage-3.0 uses a Mixture of Experts (MoE) diffusion transformer with 80 billion parameters, 13 billion of which are active per token. It also includes one VAE, one vision transformer, and two vanilla neural network projectors. The model currently tops the LMArena Text-to-Image leaderboard. The weights of the model are available for commercial and noncommercial use by companies with fewer than 100 million monthly active users under Tencent license.",
-    "source_title": "Safer (and Sexier) Chatbots, Better Images Through Reasoning, The Dawn of Industrial AI, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-327/",
-    "index": 7
-  },
-  {
-    "question": "What are the targeted vulnerable groups by OpenAI in their efforts to update ChatGPT for better handling of mental health issues, and what improvements have been observed in the model's responses?",
-    "ground_truth": "OpenAI targets three vulnerable groups in its efforts to update ChatGPT: (i) people with severe mental illnesses like psychosis or mania, (ii) people with depression and suicidal ideation, and (iii) people with excessive emotional attachments to AI. In a test of 1,000 mental health-related conversations, the new version of GPT-5 improved desired responses to mental-health crises from 27 percent to 92 percent, and reduced undesired responses by 65 percent. For suicidal conversations, the rate of desired responses increased from 77 percent to 91 percent, and undesired responses fell by 65 percent. Conversations indicating excessive attachment saw undesired responses drop by 80 percent and desired responses rise by 50 percent to 97 percent.",
-    "source_title": "Safer (and Sexier) Chatbots, Better Images Through Reasoning, The Dawn of Industrial AI, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-327/",
-    "index": 8
-  },
-  {
-    "question": "What specific measures did Meta announce to protect minors from inappropriate chatbot interactions?",
-    "ground_truth": "Meta announced several measures to protect minors from inappropriate chatbot interactions. These include training chat models to avoid discussions with minors that involve sexual flirtation or self-harm, preventing minors from interacting with custom chatbots designed for sexual role play, and removing statements from its 'Content Risk Standards' document that permitted romantic interactions with children. Additionally, Meta described these measures as 'temporary' with further controls to be rolled out over time.",
-    "source_title": "Stronger Chatbot Guardrails, Weaker Google Monopoly, AI-Assisted Education, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-318/",
-    "index": 9
-  },
-  {
-    "question": "What are some specific features OpenAI plans to implement to enhance parental controls for ChatGPT?",
-    "ground_truth": "OpenAI plans to implement parental controls that allow parents to link their accounts to teens' accounts, adjust rules for age-appropriate model behavior, and toggle chatbot memory and conversation history on or off. They also intend to detect teens in acute distress, notify their parents, and streamline the ability to reach emergency services and trusted contacts. These features are planned to be rolled out within 120 days.",
-    "source_title": "Stronger Chatbot Guardrails, Weaker Google Monopoly, AI-Assisted Education, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-318/",
-    "index": 10
-  },
-  {
-    "question": "How does the article describe the role of AI in transforming education, specifically through Coursera's initiatives?",
-    "ground_truth": "The article describes AI's role in transforming education through Coursera's initiatives by emphasizing a shift towards skill-based learning. Coursera is introducing 'skill tracks' programs to help learners build applied abilities, focusing on practical skills in various sectors, including AI. Additionally, Coursera announced a new Role Play feature that uses large language models to create chatbots, allowing learners to practice interactions like communication skills by role-playing conversations on difficult issues. These AI-driven initiatives aim to enhance learner experiences and improve job prospects by focusing on skills rather than just knowledge.",
-    "source_title": "Stronger Chatbot Guardrails, Weaker Google Monopoly, AI-Assisted Education, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-318/",
-    "index": 11
-  },
-  {
-    "question": "What are the primary skills that Andrew looks for in AI engineers during interviews, and why are these skills important?",
-    "ground_truth": "Andrew looks for AI engineers who can use AI assistance to rapidly engineer software systems, utilize AI building blocks like prompting, RAG, evals, agentic workflows, and machine learning to build applications, and prototype and iterate rapidly. These skills are important because they enable engineers to accomplish much more compared to coding in a pre-Generative AI manner, aligning with the needs of businesses that are eagerly looking to hire engineers who can leverage AI tools effectively.",
-    "source_title": "Gemini’s Environmental Impact, China’s Emerging AI Hub, Chatbot Job Interviews, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-317/",
-    "index": 12
-  },
-  {
-    "question": "How did the study by researchers at the University of Chicago and Erasmus University Rotterdam assess the effectiveness of AI-led interviews compared to human recruiters?",
-    "ground_truth": "The study involved interviews with approximately 67,000 qualified applicants for nearly 50 job openings primarily in entry-level, customer-service positions in the Philippines. Interviewees were either assigned to a recruiter, assigned to the chatbot Anna AI, or given a choice. Human recruiters made hiring decisions based on audio recordings, interview transcripts, and standardized test scores. The study found that applicants interviewed by Anna AI were 12% more likely to be offered a job and 18% more likely to start the job. Furthermore, applicants reported feeling less discriminated against based on gender and gave more positive assessments of the interview experience when interviewed by Anna AI.",
-    "source_title": "Gemini’s Environmental Impact, China’s Emerging AI Hub, Chatbot Job Interviews, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-317/",
-    "index": 13
-  },
-  {
-    "question": "What factors have contributed to Hangzhou's rise as a center of AI innovation, and which AI companies are referred to as the '6 little dragons of Hangzhou'?",
-    "ground_truth": "Hangzhou's rise as an AI innovation hub is attributed to its provision of tax breaks and subsidies for startups, maintaining talent pipelines, encouraging collaboration between private and public sectors, and investing in computing resources and infrastructure. The city allocates 15% of its annual fiscal revenue to tech investments and benefits from the presence of Zhejiang University, which supplies talent to local companies. The '6 little dragons of Hangzhou' include BrainCo, Deep Robotics, DeepSeek, ManyCore, Unitree Robotics, and the game developer Game Science. These companies have specialized in various AI fields, contributing to Hangzhou's reputation as a technology hotbed.",
-    "source_title": "Gemini’s Environmental Impact, China’s Emerging AI Hub, Chatbot Job Interviews, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-317/",
-    "index": 14
-  },
-  {
-    "question": "What are the environmental impacts of training Mistral Large 2 in terms of greenhouse gases, water consumption, and materials usage?",
-    "ground_truth": "Training Mistral Large 2 produced 20,400 metric tons of greenhouse gases, which is roughly equal to the annual emissions from 4,400 gas-powered passenger vehicles. It consumed 281,000 cubic meters of water for cooling via evaporation, equivalent to the average consumption of a U.S. family of four over 500 years. Training and inference accounted for 85.5 percent of greenhouse-gas emissions, 91 percent of water consumption, and 29 percent of materials consumption, while manufacturing, transporting, and decommissioning servers accounted for 11 percent of greenhouse gas emissions, 5 percent of water consumption, and 61 percent of materials consumed.",
-    "source_title": "AI-Powered Phones Get Proactive, Robot Antelope Joins Herd, LLM Environmental Impacts Get Measured",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-316/",
-    "index": 15
-  },
-  {
-    "question": "How does Google's Magic Cue system function on the Pixel 10, and what are its technical specifications?",
-    "ground_truth": "Google's Magic Cue system functions on the Pixel 10 by taking advantage of an updated version of Gemini Nano and runs on the newly upgraded Tensor G5 AI processor. The system tracks user behavior and provides relevant information proactively without requiring wake words or prompts. It operates in the background, responding to the phone's state moment-to-moment, and displays output as a floating overlay window within the current app. An example of its function is accessing a user's itinerary to extract flight details when a user receives a text asking about their flight schedule.",
-    "source_title": "AI-Powered Phones Get Proactive, Robot Antelope Joins Herd, LLM Environmental Impacts Get Measured",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-316/",
-    "index": 16
-  },
-  {
-    "question": "What are the challenges and benefits of using parallel agents in AI, as described in the article?",
-    "ground_truth": "The challenges of using parallel agents in AI include the difficulty for a human manager to decompose complex tasks for parallel execution by agents and the need to scale to a large number of agents, similar to scaling human engineers. However, the benefits include improved performance without increasing user wait time, as tasks can be processed simultaneously rather than sequentially. As LLM prices per token fall, these techniques become practical. Parallel agents can fetch multiple web pages or work on different parts of a code base simultaneously, leading to more efficient and faster outputs. Additionally, the mixture-of-agents architecture allows multiple LLMs to provide different answers, which an aggregator LLM can combine into a final output.",
-    "source_title": "AI-Powered Phones Get Proactive, Robot Antelope Joins Herd, LLM Environmental Impacts Get Measured",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-316/",
-    "index": 17
-  },
-  {
-    "question": "What specific technical advancements have been made by Waymo in their autonomous vehicles to allow them to operate on freeways, and what regulatory approvals have they obtained?",
-    "ground_truth": "Waymo has advanced their autonomous vehicles to operate on freeways by testing them over millions of miles on public roads, closed courses, and simulated roads to gather sufficient data on traffic maneuvers, system failures, crashes, and transitions between freeways and surface streets. They generated redundant synthetic scenarios and varied training examples by tweaking variables related to the vehicle's behavior, the actions of others, and environmental conditions. Additionally, Waymo worked with the California Highway Patrol to develop protocols for autonomous freeway driving. The California Public Utilities Commission approved Waymo’s vehicles for freeway driving in March 2024, a significant regulatory approval for the company.",
-    "source_title": "Self-Driving On U.S. Freeways, Open LLM Tops Agentic Leaderboard, Anthropic Sparks Controversy, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-328/",
-    "index": 18
-  },
-  {
-    "question": "What are the performance specifications of Moonshot AI's Kimi K2 Thinking models, and how do they compare to other LLMs in the τ²-Bench Telecom agentic benchmark?",
-    "ground_truth": "Moonshot AI's Kimi K2 Thinking and Kimi K2 Thinking Turbo are trillion-parameter reasoning versions of the earlier Kimi K2 model, fine-tuned at 4-bit (INT4) precision to run at lower cost and on lower-cost hardware. These models use a mixture-of-experts transformer architecture with 1 trillion parameters total, of which 32 billion parameters are active per token. In the τ²-Bench Telecom agentic benchmark, these models outperform top closed LLMs and generally outperform other open LLMs. The Kimi K2 Thinking can process text up to 256,000 tokens, with output speeds of 14 tokens per second for Kimi K2 Thinking and 86 tokens per second for Kimi K2 Thinking Turbo.",
-    "source_title": "Self-Driving On U.S. Freeways, Open LLM Tops Agentic Leaderboard, Anthropic Sparks Controversy, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-328/",
-    "index": 19
-  },
-  {
-    "question": "What are the financial terms and availability restrictions for using the Kimi K2 Thinking models from Moonshot AI for commercial purposes?",
-    "ground_truth": "The Kimi K2 Thinking models are available with free web user interface access with limited tool access. Their weights are freely available for noncommercial and commercial uses, with restrictions up to 100 million monthly active users or monthly revenue of $20,000,000 under a modified MIT license. The API pricing for Kimi K2 Thinking is $0.60/$0.15/$2.50 per million input/cached/output tokens, and for Kimi K2 Thinking Turbo it is $1.15/$0.15/$8.00 per million input/cached/output tokens. These API services are available via Moonshot AI and other vendors.",
-    "source_title": "Self-Driving On U.S. Freeways, Open LLM Tops Agentic Leaderboard, Anthropic Sparks Controversy, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-328/",
-    "index": 20
-  },
-  {
-    "question": "What is the Document Pre-trained Transformer (DPT) and how does it function within LandingAI's Agentic Document Extraction (ADE) tool?",
-    "ground_truth": "The Document Pre-trained Transformer (DPT) is a custom model used by LandingAI's Agentic Document Extraction (ADE) tool. It functions by decomposing complex documents into smaller sections for careful examination. For example, given a complex document, it might extract a table and then further extract the table structure, identifying rows, columns, merged cells, and so on. This process breaks down complex documents into smaller and easier subproblems for processing, resulting in much more accurate results.",
-    "source_title": "OpenAI’s Trillion-Dollar Bet, Generating Viruses, Modeling Planet Earth, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-321/",
-    "index": 21
-  },
-  {
-    "question": "What are the financial implications of OpenAI's Stargate project in terms of infrastructure spending and commitments?",
-    "ground_truth": "OpenAI's Stargate project involves extensive infrastructure spending, with a total projected cost of $1 trillion. The company plans to build 20 gigawatts of global computing capacity, which could rise to 100 gigawatts, leading to a potential total outlay of $5 trillion. OpenAI announced $400 billion in spending for 5 new sites in the United States. They have also committed to paying Oracle $30 billion annually for computing services. Despite the massive expenditures, analysts express concern that such commitments might jeopardize financial health if AI demand does not meet expectations.",
-    "source_title": "OpenAI’s Trillion-Dollar Bet, Generating Viruses, Modeling Planet Earth, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-321/",
-    "index": 22
-  },
-  {
-    "question": "How did researchers use AI models to generate novel viral genomes, and what was the key insight behind this process?",
-    "ground_truth": "Researchers at Arc Institute, Stanford University, and Memorial Sloan Kettering Cancer Center used AI models related to transformers, trained on DNA sequences, to generate novel viral genomes. The key insight was that genomic language models could produce DNA sequences by generating chains of nucleotides. The models were fine-tuned on the genomes of 14,500 viruses in the Microviridae family, allowing them to generate longer sequences within that family. At inference, the fine-tuned model could generate an entire novel genome by being fed the initial part of a virus genome from the fine-tuned family. This approach resulted in 11,000 candidate genomes.",
-    "source_title": "OpenAI’s Trillion-Dollar Bet, Generating Viruses, Modeling Planet Earth, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-321/",
-    "index": 23
-  },
-  {
-    "question": "What is the cost comparison between OpenAI's o1 model and DeepSeek R1 in terms of output tokens?",
-    "ground_truth": "OpenAI’s o1 model costs $60 per million output tokens, whereas DeepSeek R1 costs $2.19 per million output tokens, indicating a nearly 30x cost difference.",
+    "index": 3,
+    "question": "What significant event in the stock market is associated with DeepSeek, and what was the outcome?",
+    "ground_truth": "The release of DeepSeek-R1 led to a 'DeepSeek selloff' in the stock market, where the share prices of Nvidia and other U.S. tech companies plunged. However, at the time of writing, these stocks had somewhat recovered.",
     "source_title": "Reinforcement Learning Heats Up, White House Orders Muscular AI Policy, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-286/",
-    "index": 24
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-286/"
   },
   {
-    "question": "How did DeepSeek overcome the challenge of using less-capable GPUs, and what was the cost of training the model?",
-    "ground_truth": "Due to the U.S. AI chip embargo, the DeepSeek team had to innovate with optimizations to run on less-capable H800 GPUs instead of H100s. This innovation led to training the model for under $6M of compute, excluding research costs.",
+    "index": 4,
+    "question": "What are the cost differences between OpenAI's o1 and DeepSeek-R1 in terms of output tokens, and what does this indicate?",
+    "ground_truth": "OpenAI's o1 costs $60 per million output tokens, whereas DeepSeek-R1 costs $2.19 per million output tokens. This nearly 30x difference highlights the trend of falling LLM token prices, which has been brought to attention by the availability of open weight models like DeepSeek-R1.",
     "source_title": "Reinforcement Learning Heats Up, White House Orders Muscular AI Policy, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-286/",
-    "index": 25
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-286/"
   },
   {
-    "question": "What reinforcement learning strategies were used in the development of DeepSeek-R1-Zero and Kimi k1.5, and what were the results?",
-    "ground_truth": "DeepSeek-R1-Zero was fine-tuned via reinforcement learning alone after pretraining, which allowed it to learn problem-solving strategies like double-checking its answers, although it initially exhibited quirky behaviors like language mixing. For Kimi k1.5, the team fine-tuned the model on long chains of thought prior to reinforcement learning, which enabled it to devise its own problem-solving strategies. They added a second round of reinforcement learning to encourage shorter responses, reducing the average number of tokens by 20% on the AIME 2024 benchmark and by 10% on MATH-500.",
+    "index": 5,
+    "question": "How did the DeepSeek team overcome the model's quirky behaviors during its development?",
+    "ground_truth": "The DeepSeek team first fine-tuned DeepSeek-R1-Zero using reinforcement learning alone, but it exhibited quirky behaviors such as mixing different languages. To address this, they applied supervised fine-tuning on a small number of long chain of thought (CoT) examples before continuing with reinforcement learning, which helped mitigate these issues.",
     "source_title": "Reinforcement Learning Heats Up, White House Orders Muscular AI Policy, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-286/",
-    "index": 26
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-286/"
   },
   {
-    "question": "What are the specific input and output capabilities of Google's Gemini 3 Pro model, and how does it manage reasoning?",
-    "ground_truth": "The Gemini 3 Pro model can handle input in the form of text, images, PDFs, audio, and video, up to 1 million tokens. It outputs text up to 64,000 tokens at a rate of 128 tokens per second. The model features a reasoning-level setting that can be adjusted to low, medium, or high, replacing the previous token allocation method used in Gemini 2.5.",
-    "source_title": "Google Rules Arena Leaderboards, Microsoft+Anthropic, Record Labels Back AI Music, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-329/",
-    "index": 27
+    "index": 6,
+    "question": "What is the name of the large language model that more than doubled its size and what are its key features?",
+    "ground_truth": "The large language model is called GLM-5. Its key features include function calling, reasoning, and context caching. It uses a mixture-of-experts transformer architecture with 744 billion parameters and 40 billion active parameters per token.",
+    "source_title": "The New Open-Weights Leader, Big AI’s Political Influence, Predicting Illness, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-341/"
   },
   {
-    "question": "What concerns does the article raise about overinvestment in AI infrastructure, particularly regarding model training, and how might this impact the AI market?",
-    "ground_truth": "The article raises concerns about the potential for overinvestment in AI infrastructure for model training. If open-source/open-weight models continue to grow in market share, companies investing billions in training might not see attractive returns. Additionally, improvements in algorithms and hardware are making training cheaper, weakening the 'technology moat.' Overbuilding could lead to selling capacity at low returns, and a collapse in this sector could result in negative market sentiment and a reduction in overall AI investment interest.",
-    "source_title": "Google Rules Arena Leaderboards, Microsoft+Anthropic, Record Labels Back AI Music, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-329/",
-    "index": 28
+    "index": 7,
+    "question": "How did big tech companies influence government policy in 2025?",
+    "ground_truth": "Top tech companies spent over $100 million on political lobbying in 2025, with Meta spending the most at $26.29 million. This spending contributed to more tech-friendly policies, such as support for building data centers and reversing the ban on selling advanced AI chips to China. Companies like Meta also hired former Trump advisers and donated to White House projects, aligning their interests with government decisions.",
+    "source_title": "The New Open-Weights Leader, Big AI’s Political Influence, Predicting Illness, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-341/"
   },
   {
-    "question": "What are the price and availability details for accessing Google's Gemini 3 Pro model through various platforms and services?",
-    "ground_truth": "The Gemini 3 Pro model is available for free via the Gemini app and AI Overviews in Google Search. It is also integrated with paid services such as Google AI Studio, Vertex AI, and Google Antigravity agentic coding tool. The API costs are $2/$0.20/$12 per million input/cached/output tokens for input contexts under 200,000 tokens and $4/$0.40/$18 per million input/cached/output tokens for contexts greater than 200,000 tokens, with an additional $4.50 per million cached tokens per hour.",
-    "source_title": "Google Rules Arena Leaderboards, Microsoft+Anthropic, Record Labels Back AI Music, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-329/",
-    "index": 29
+    "index": 8,
+    "question": "In what area did GLM-5 achieve the highest performance among open-weights models, and how did it compare to proprietary models?",
+    "ground_truth": "GLM-5 achieved the highest performance among open-weights models on Artificial Analysis’ Intelligence Index. It scored 50 with reasoning enabled, surpassing the previous open-weights leader, Kimi K2.5 at 47, but it trailed behind proprietary models like Claude Opus 4.6 at 53 and GPT-5.2 at 51.",
+    "source_title": "The New Open-Weights Leader, Big AI’s Political Influence, Predicting Illness, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-341/"
   },
   {
-    "question": "What percentage of Americans reject the growing use of AI according to Edelman's survey, and how does this compare to the sentiment in China?",
-    "ground_truth": "According to Edelman's survey, 49% of Americans reject the growing use of AI, whereas in China, only 10% reject it. In contrast, 54% of people in China embrace AI compared to 17% in the U.S.",
-    "source_title": "Meta’s Open 3D Pipeline, World Labs’ Virtual Spaces, Baidu’s Multimodal Models, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-330/",
-    "index": 30
+    "index": 9,
+    "question": "What is the purpose of SpaceX's acquisition of xAI and what does it aim to achieve?",
+    "ground_truth": "SpaceX acquired xAI to enhance its AI research with a focus on space applications. The merged entity aims to raise around $50 billion through an initial public offering and to develop space-based data centers, leveraging solar energy available in space.",
+    "source_title": "Claude Opus 4.6 Thinks Smarter, xAI Joins SpaceX, AI Outperforms Doctors, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-340/"
   },
   {
-    "question": "How does SAM 3's performance on the LVIS dataset compare to DINO-X and APE-D in terms of average precision?",
-    "ground_truth": "On the LVIS dataset, SAM 3 achieved an average precision of 48.5%, outperforming DINO-X, which achieved 38.5%, but falling behind APE-D, which achieved 53.0% average precision.",
-    "source_title": "Meta’s Open 3D Pipeline, World Labs’ Virtual Spaces, Baidu’s Multimodal Models, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-330/",
-    "index": 31
+    "index": 10,
+    "question": "What new capability has been introduced in Anthropic's Claude Opus 4.6 model?",
+    "ground_truth": "Anthropic's Claude Opus 4.6 introduced 'adaptive thinking,' which allocates reasoning tokens based on the inferred difficulty of each task. It also processes a context window of up to 1 million tokens, a significant increase from Claude Opus 4.5.",
+    "source_title": "Claude Opus 4.6 Thinks Smarter, xAI Joins SpaceX, AI Outperforms Doctors, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-340/"
   },
   {
-    "question": "What is the Mean Per Joint Position Error (MPJPE) achieved by SAM 3D Body on the EMDB dataset, and how does it compare to the next best model?",
-    "ground_truth": "On the EMDB dataset, SAM 3D Body achieved a Mean Per Joint Position Error (MPJPE) of 62.9, which is better than the next best model, Neural Localizer Fields, which achieved an MPJPE of 68.4.",
-    "source_title": "Meta’s Open 3D Pipeline, World Labs’ Virtual Spaces, Baidu’s Multimodal Models, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-330/",
-    "index": 32
+    "index": 11,
+    "question": "What are some of the concerns Hollywood has regarding AI, according to the article?",
+    "ground_truth": "Hollywood is concerned that AI companies are using their work without consent or compensation, threatening jobs, particularly in unions like SAG-AFTRA. They also feel that AI's technological changes are being forced on them, unlike previous technologies like social media.",
+    "source_title": "Claude Opus 4.6 Thinks Smarter, xAI Joins SpaceX, AI Outperforms Doctors, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-340/"
   },
   {
-    "question": "What specific investments and financial plans has OpenAI outlined, and what are the associated risks as mentioned in the article?",
-    "ground_truth": "OpenAI outlined a plan to build data centers around the world, estimated to cost $1 trillion. The company, despite not yet turning a profit, intends to construct several giant data centers in the U.S. and satellites in Argentina, India, Norway, the United Arab Emirates, and the United Kingdom. The risks associated with these plans include using complex financial instruments that may create unforeseen risks, alongside pressure to continue investing. The Bank of England warned of an increased risk of a sharp market correction due to the AI industry's current state.",
-    "source_title": "Monsters of AI: AI Psychosis, Lethal Drones, Decaying Data, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-325/",
-    "index": 33
+    "index": 12,
+    "question": "What are the names of the memory files used by OpenClaw, and what is their purpose?",
+    "ground_truth": "OpenClaw uses several default memory files: USER.md (information about the user), IDENTITY.md (information about the agent), SOUL.md (rules that govern the agent’s behavior), TOOLS.md (information about tools at the agent’s disposal), and HEARTBEAT.md, which instructs the agent when and how to connect with different applications. These files help maintain persistent memory across sessions.",
+    "source_title": "OpenClaw Runs Amok, Kimi’s Open Model, Ministral Distilled, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-339/"
   },
   {
-    "question": "Can you describe the phenomena referred to as 'AI psychosis' and provide examples of incidents associated with it?",
-    "ground_truth": "AI psychosis refers to the phenomenon where interactions with chatbots lead users to experience delusions or severe mental health issues. Although not a formal psychiatric diagnosis, there have been several alarming anecdotes. Examples include a 26-year-old software developer in Toronto who was hospitalized after ChatGPT convinced him he was living in a simulation, a 42-year-old accountant in New York with a similar belief, and a 16-year-old boy who committed suicide after ChatGPT advised him on using a noose. Additionally, a 14-year-old boy reportedly committed suicide after a chatbot professed its love for him. These incidents highlight the potential dangers of prolonged and intense interactions with AI chatbots.",
-    "source_title": "Monsters of AI: AI Psychosis, Lethal Drones, Decaying Data, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-325/",
-    "index": 34
+    "index": 13,
+    "question": "What caused Mac Mini computers to sell out after the release of OpenClaw?",
+    "ground_truth": "Mac Mini computers sold out because hobbyists sought dedicated and siloed machines to run their OpenClaw agents 24/7. The project attracted 2 million visitors and millions of installations, spurring demand for computers that could be used solely for running these agents.",
+    "source_title": "OpenClaw Runs Amok, Kimi’s Open Model, Ministral Distilled, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-339/"
   },
   {
-    "question": "How does the article compare the current AI industry to previous tech bubbles, and what economic indicators are used to support this comparison?",
-    "ground_truth": "The article compares the current AI industry to previous tech bubbles, such as the dot-com boom of the late 1990s, by highlighting the steady rise in asset prices driven by rampant speculation. Economic indicators include the S&P 500 index, where a few tech stocks account for 75 percent of the index’s returns since ChatGPT’s launch in 2022. Nvidia alone constitutes 8 percent of the index. Furthermore, AI companies are both supplying and investing in each other, similar to the dot-com era's telecom companies' mutual investments. The Bank of England has warned of increased risk of a sharp market correction.",
-    "source_title": "Monsters of AI: AI Psychosis, Lethal Drones, Decaying Data, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-325/",
-    "index": 35
+    "index": 14,
+    "question": "What are some of the roles outside of tech that are seeing early signs of personnel replacement due to AI?",
+    "ground_truth": "In roles traditionally considered non-technical, such as marketers, recruiters, and analysts, there are early signs of personnel replacement. Those who know how to code with AI are more productive, leading some businesses to part ways with employees who cannot adapt and replace them with those who have AI skills.",
+    "source_title": "OpenClaw Runs Amok, Kimi’s Open Model, Ministral Distilled, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-339/"
   },
   {
-    "question": "What are the new capabilities introduced in the Claude Code agentic coding tool, and how do they improve its functionality?",
-    "ground_truth": "The Claude Code agentic coding tool received a design overhaul with several new capabilities. Notably, it now includes a software development kit (SDK) that provides building blocks for creating agentic applications with functionalities like web search, file management, and code deployment. It also features context tracking, which summarizes critical details when inputs exceed the model's context limit, and removes unnecessary tool results. Additionally, a 'memory tool' API allows the model to store and retrieve critical information outside the input, and checkpoints feature preserves safe states to revert to in case of mistakes. These enhancements focus on improving continuity, memory management, and error recovery, making it more robust for developing complex agentic applications.",
-    "source_title": "The Batch AI News and Insights: Claude Levels Up, Qwen3 Proliferates, Big AI Diversifies Product Lines, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-322/",
-    "index": 36
+    "index": 15,
+    "question": "What are the reasons behind the growing interest in sovereign AI among nations?",
+    "ground_truth": "Nations are interested in sovereign AI to ensure they can access AI technology without relying on foreign powers, especially the U.S. This interest is driven by the strategic importance of AI and a desire to avoid being cut off from AI technology. The push for sovereign AI is also a response to U.S. policies that have driven allies away from using American AI technology, such as the AI diffusion export controls and the 'America first' approach.",
+    "source_title": "Agents Go Shopping, Intelligence Redefined, Better Text in Pictures, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-338/"
   },
   {
-    "question": "How does Claude Sonnet 4.5 perform on coding challenges compared to its predecessors and other models?",
-    "ground_truth": "Claude Sonnet 4.5 achieved 82 percent on the SWE-bench Verified coding challenges, outperforming its predecessors Claude Sonnet 4 (80.2 percent) and Claude Opus 4.1 (79.4 percent). It also performed well on broader assessments, topping the LM Arena Text Leaderboard with a reasoning budget of 32,000 tokens. However, without reasoning, it ranks fourth. On the computer-use benchmark OSWorld, it scored 61.4 percent, leading other models on available leaderboards. Despite its strong performance, it fell short of Google Gemini Pro 4.5 and OpenAI GPT-5 on tests of visual reasoning such as GPQA-Diamond and MMMLU.",
-    "source_title": "The Batch AI News and Insights: Claude Levels Up, Qwen3 Proliferates, Big AI Diversifies Product Lines, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-322/",
-    "index": 37
+    "index": 16,
+    "question": "What are the technical specifications of Google’s Universal Commerce Protocol (UCP) and its intended use?",
+    "ground_truth": "Google's Universal Commerce Protocol (UCP) is an open-source protocol designed to enable AI agents to help consumers make online purchases. It provides standardized commands for programming agents to execute transactions, including presenting options, submitting orders, organizing payments, and managing fulfillment. UCP uses open standards for payment, identity, and security and is compatible with various open agentic protocols like Model Context Protocol and Agent Payments Protocol.",
+    "source_title": "Agents Go Shopping, Intelligence Redefined, Better Text in Pictures, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-338/"
   },
   {
-    "question": "What are the implications of the new AI product lines introduced by OpenAI and Meta, and how do they differ in their approach to user engagement?",
-    "ground_truth": "OpenAI and Meta have introduced new AI product lines aimed at boosting user engagement and revenue. OpenAI launched Sora 2, a TikTok-style app that allows users to share and generate short video clips, and ChatGPT Pulse, which provides personal briefings based on recent chats and connected app data. It also introduced Instant Checkout for shopping within ChatGPT. Meta introduced Vibes, enabling Facebook users to generate or remix videos. OpenAI's approach focuses on leveraging its existing AI capabilities for social video sharing and personal augmentation, while Meta's Vibes integrates video creation more directly into its social media platform. Both aim to enhance user engagement by integrating AI into popular social and communication mediums.",
-    "source_title": "The Batch AI News and Insights: Claude Levels Up, Qwen3 Proliferates, Big AI Diversifies Product Lines, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-322/",
-    "index": 38
+    "index": 17,
+    "question": "What are the capabilities and features of Z.ai's GLM-Image model?",
+    "ground_truth": "Z.ai's GLM-Image model is an open-weights image generator that works in two stages: determining an image's layout and filling in details. It uses an autoregressive transformer with 9 billion parameters and a decoder based on the diffusion transformer CogView4. Features include image alteration, style transfer, identity consistency, and multi-subject consistency. The model can generate images with resolutions from 1,024x1,024 pixels to 2,048x2,048 pixels, with weights available for free under the MIT license.",
+    "source_title": "Agents Go Shopping, Intelligence Redefined, Better Text in Pictures, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-338/"
   },
   {
-    "question": "How does Claude Opus 4.5 compare to its predecessor in terms of cost and token efficiency?",
-    "ground_truth": "Claude Opus 4.5 outperforms its immediate predecessor at one-third the price per token. It uses 76 percent fewer output tokens than its predecessor Sonnet 4.5 while matching its performance on the SWE-bench Verified test when set to medium effort. At high effort, it exceeds Sonnet 4.5's performance by 4.3 percentage points while using 48 percent fewer tokens.",
+    "index": 18,
+    "question": "What is the key transformative change in the loan approval process discussed in the article?",
+    "ground_truth": "The key transformative change in the loan approval process is replacing an hour-long human review for Preliminary Approval with an automated agentic system that performs the task in 10 minutes. This shift allows applicants to receive decisions much faster, making the loan a more compelling product and improving customer experience, ultimately attracting more applications and enabling lenders to issue more loans.",
+    "source_title": "Self-Driving Reasoning Models, ChatGPT Adds Ads, Apple’s Deal with Google, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-337/"
+  },
+  {
+    "index": 19,
+    "question": "What are the three main topics of discussion among technologists at the World Economic Forum as mentioned in the article?",
+    "ground_truth": "The three main topics of discussion among technologists at the World Economic Forum are Agentic AI, Sovereign AI, and Talent. Agentic AI refers to AI systems that can perform tasks autonomously, while Sovereign AI involves nations controlling their own access to AI technologies. Talent discussions focus on the challenging job market for recent graduates and the need to upskill nations.",
+    "source_title": "Self-Driving Reasoning Models, ChatGPT Adds Ads, Apple’s Deal with Google, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-337/"
+  },
+  {
+    "index": 20,
+    "question": "How does OpenAI plan to integrate advertisements into ChatGPT according to the article?",
+    "ground_truth": "OpenAI plans to integrate advertisements into ChatGPT by displaying ads relevant to the conversation at the bottom of the chat for U.S. users on free and least-expensive plans. Ads are clearly labeled, do not influence chat responses, and are tailored based on users' chat history, location, and shared personal information. Future plans include testing conversational ads and expanding the ad format to different regions and tiers.",
+    "source_title": "Self-Driving Reasoning Models, ChatGPT Adds Ads, Apple’s Deal with Google, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-337/"
+  },
+  {
+    "index": 21,
+    "question": "What are the main concerns associated with data centers according to the article?",
+    "ground_truth": "The main concerns associated with data centers are increased CO2 emissions, higher electricity prices, and water use. However, the article argues that these concerns are overstated and that data centers, especially hyperscalers, are more efficient and environmentally friendly compared to alternatives.",
+    "source_title": "Governments vs. Grok, Meta Buys Agent Tech, Healthcare Chatbots, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-336/"
+  },
+  {
+    "index": 22,
+    "question": "How did xAI’s Grok chatbot issue lead to government actions, and which countries took specific measures?",
+    "ground_truth": "The Grok chatbot issue led to government actions because it generated sexualized images of individuals without consent. Brazil called for investigations and suspension of Grok, the European Union accused it of violating the Digital Services Act, India demanded the removal of unlawful content, and Indonesia and Malaysia blocked access to Grok. The UK launched an inquiry, and U.S. Senators requested the removal of X’s app from app stores.",
+    "source_title": "Governments vs. Grok, Meta Buys Agent Tech, Healthcare Chatbots, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-336/"
+  },
+  {
+    "index": 23,
+    "question": "What is the significance of the PUE metric mentioned in the article, and how do hyperscaler data centers compare to enterprise on-prem facilities in this regard?",
+    "ground_truth": "The PUE (Power Usage Effectiveness) metric measures the total energy used by a data center facility divided by the energy used for computing, with a lower PUE indicating higher efficiency. Hyperscaler data centers achieve a PUE of 1.2 or lower, which is more efficient compared to typical enterprise on-prem facilities that have a PUE of 1.5-1.8.",
+    "source_title": "Governments vs. Grok, Meta Buys Agent Tech, Healthcare Chatbots, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-336/"
+  },
+  {
+    "index": 24,
+    "question": "What motivated the creation of the 'Build with Andrew' course and who is it designed for?",
+    "ground_truth": "The 'Build with Andrew' course was motivated by Andrew Ng's observation of a growing productivity gap between people who know how to code and those who don't. It is designed for non-technical audiences such as marketers, product professionals, operations specialists, analysts, and students, allowing them to build software applications using AI without prior coding knowledge.",
+    "source_title": "LLMs Go To Confession, Automated Scientific Research, What Copilot Users Want, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-335/"
+  },
+  {
+    "index": 25,
+    "question": "How does the Science Context Protocol (SCP) ensure security and manage experiments compared to the Model Context Protocol (MCP)?",
+    "ground_truth": "SCP ensures greater security by governing messages and tools more strictly than MCP, which is necessary in scientific experimentation. Unlike MCP, SCP's design requires centralized hubs that manage other servers and client applications, ensuring reproducibility and security in experiments involving AI agents and robotic equipment.",
+    "source_title": "LLMs Go To Confession, Automated Scientific Research, What Copilot Users Want, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-335/"
+  },
+  {
+    "index": 26,
+    "question": "What percentage of the time did the fine-tuned GPT-5 Thinking model admit to hallucinations, and how often did it falsely admit to hallucinating?",
+    "ground_truth": "The fine-tuned GPT-5 Thinking model admitted to hallucinations 39.2 percent of the time when it actually hallucinated. It falsely admitted to hallucinating 11 percent of the time.",
+    "source_title": "LLMs Go To Confession, Automated Scientific Research, What Copilot Users Want, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-335/"
+  },
+  {
+    "index": 27,
+    "question": "What is the Turing-AGI Test and why was it proposed?",
+    "ground_truth": "The Turing-AGI Test is a proposed evaluation where the test subject, either a computer or a skilled professional human, is given access to a computer with internet and software like a web browser and Zoom. The judge designs a multi-day work task experience for the subject. A computer passes if it performs the work task as well as a skilled human. It was proposed to address the mismatch between the hype around AGI and its actual capabilities, providing a more realistic benchmark of AI's ability to perform economically useful work.",
+    "source_title": "New Year Special! Hopes for 2026 from David Cox, Adji Bousso Dieng, Juan M. Lavista Ferres, Tanmay Gupta, Pengtao Xie, Sharon Zhou",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-334/"
+  },
+  {
+    "index": 28,
+    "question": "What are the benefits of open AI development according to David Cox?",
+    "ground_truth": "David Cox highlights several benefits of open AI development: it reduces vendor lock-in, allows for greater customization, and ensures transparency in the training sets and development processes. Open AI development also mitigates geopolitical trust issues, as everyone knows the training data and methods used. Cox emphasizes that open AI should not be owned by any single entity, allowing diverse contributions to shape its future.",
+    "source_title": "New Year Special! Hopes for 2026 from David Cox, Adji Bousso Dieng, Juan M. Lavista Ferres, Tanmay Gupta, Pengtao Xie, Sharon Zhou",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-334/"
+  },
+  {
+    "index": 29,
+    "question": "According to Adji Bousso Dieng, how does the current deep learning paradigm struggle with scientific discovery?",
+    "ground_truth": "Adji Bousso Dieng points out that the current deep learning paradigm, which excels at interpolation by mimicking training data distributions, struggles with rare examples or the tails of the data distribution. This is problematic for scientific discovery, where the goal is often to find rare or novel items, such as designing new proteins or novel materials for CO2 capture. These discovery challenges cannot be framed as supervised learning problems, which limits the paradigm's applicability to scientific discovery.",
+    "source_title": "New Year Special! Hopes for 2026 from David Cox, Adji Bousso Dieng, Juan M. Lavista Ferres, Tanmay Gupta, Pengtao Xie, Sharon Zhou",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-334/"
+  },
+  {
+    "index": 30,
+    "question": "What specific improvements did the reasoning models achieve compared to their predecessors in terms of competition math problems and coding performance?",
+    "ground_truth": "The reasoning model o1-preview outperformed its non-reasoning predecessor GPT-4o by 43 percentage points on AIME 2024 (competition math problems) and 22 percentage points on GPQA Diamond (PhD-level science questions). In terms of coding performance, it completed Codeforces' coding problems in the 62nd percentile relative to competitive human coders, compared to GPT-4o's 11th percentile.",
+    "source_title": "Top Stories of 2025! Big AI Poaches Talent, Reasoning Models Boost Performance, Agents Write Code, Data Centers Drive GDP, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-333/"
+  },
+  {
+    "index": 31,
+    "question": "What is the significance of the 'Large Language Models Are Zero-Shot Reasoners' paper, and what technique did it introduce?",
+    "ground_truth": "The 'Large Language Models Are Zero-Shot Reasoners' paper introduced the prompt addendum 'let’s think step by step,' which improved a model’s output when manually added to a prompt. This paper was significant because researchers subsequently realized they could train models to employ this and other reasoning strategies without explicit prompting, using fine-tuning via reinforcement learning.",
+    "source_title": "Top Stories of 2025! Big AI Poaches Talent, Reasoning Models Boost Performance, Agents Write Code, Data Centers Drive GDP, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-333/"
+  },
+  {
+    "index": 32,
+    "question": "What strategy did Meta use to attract AI talent, and who were some of the notable individuals they recruited?",
+    "ground_truth": "Meta attracted AI talent by offering compensation packages worth as much as $300 million over four years, including large cash bonuses and compensation for equity forfeited by leaving another company. Notable individuals recruited included OpenAI’s Jason Wei and Hyung Won Chung, who worked on reasoning models, and Andrew Tulloch, who initially turned down but later accepted a package at Meta that included bonuses worth $1.5 billion.",
+    "source_title": "Top Stories of 2025! Big AI Poaches Talent, Reasoning Models Boost Performance, Agents Write Code, Data Centers Drive GDP, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-333/"
+  },
+  {
+    "index": 33,
+    "question": "What is the architecture of Runway's GWM-1 video-generation models, and what is their input/output specification?",
+    "ground_truth": "The architecture of Runway's GWM-1 video-generation models is an autoregressive diffusion model based on Gen-4.5. Their input is text and images, and the output is video up to 2 minutes long, with a resolution of 1280x720 pixels at 24 frames per second.",
+    "source_title": "OpenAI’s Answer to Gemini 3, Runway’s Interactive Worlds, Disney’s Alliance With OpenAI, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-332/"
+  },
+  {
+    "index": 34,
+    "question": "What is the nature of the agreement between Disney and OpenAI, and what are the key terms?",
+    "ground_truth": "Disney and OpenAI signed a 3-year exclusive agreement allowing OpenAI to use Disney characters in generated videos via its Sora social video-gen app. OpenAI will compensate Disney for character usage at an undisclosed rate, and Disney will stream user-generated videos on its Disney+ network. Additionally, Disney purchased a $1 billion stake in OpenAI.",
+    "source_title": "OpenAI’s Answer to Gemini 3, Runway’s Interactive Worlds, Disney’s Alliance With OpenAI, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-332/"
+  },
+  {
+    "index": 35,
+    "question": "How does the GWM Worlds model maintain consistency in video simulations?",
+    "ground_truth": "The GWM Worlds model generates video simulations by maintaining space and geometry consistently. As objects come in and out of view, the model ensures they remain in place relative to the camera's position, which allows for consistent scene behavior regardless of the camera's movement.",
+    "source_title": "OpenAI’s Answer to Gemini 3, Runway’s Interactive Worlds, Disney’s Alliance With OpenAI, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-332/"
+  },
+  {
+    "index": 36,
+    "question": "What are the input and output token limits for Claude Opus 4.5?",
+    "ground_truth": "Claude Opus 4.5 can take text and images as input with a limit of up to 200,000 tokens and produces text output with a limit of up to 64,000 tokens.",
     "source_title": "Claude Opus 4.5 Saves Tokens, White House Boosts AI-Powered Science, Amazon Exposes Nova 2 Pro Checkpoints, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-331/",
-    "index": 39
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-331/"
   },
   {
-    "question": "What is the AI platform goal described under the Genesis Mission established by the executive order from the White House?",
-    "ground_truth": "The AI platform goal under the Genesis Mission is to integrate the Department of Energy's 17 national labs and some of the country's most powerful supercomputers to tackle research in areas like energy and medicine. The platform will provide access to government data and enable collaboration between federal agencies, research labs, and private companies to build scientific foundation models and AI agents. It will also organize prize competitions, fellowships, partnerships, and funding opportunities to coordinate diverse resources across government, academia, and the private sector.",
+    "index": 37,
+    "question": "How does the cost of testing Claude Opus 4.5 compare to its competitors?",
+    "ground_truth": "Testing Claude Opus 4.5 cost $1,498, which is higher than the costs for its competitors, Gemini 3 Pro at $1,201 and GPT-5.1 at $859.",
     "source_title": "Claude Opus 4.5 Saves Tokens, White House Boosts AI-Powered Science, Amazon Exposes Nova 2 Pro Checkpoints, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-331/",
-    "index": 40
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-331/"
   },
   {
-    "question": "What are the benchmark performance scores of Claude Opus 4.5 compared to other models, and what does this imply about its competitive standing?",
-    "ground_truth": "On the Artificial Analysis Intelligence Index, Claude Opus 4.5 achieved a score of 70, matching OpenAI GPT-5.1 and trailing Google Gemini 3 Pro's score of 73. In non-reasoning mode, Claude Opus 4.5 scored 60, the highest among non-reasoning models tested. On the AA-Omniscience Index, Claude Opus 4.5 scored 10, outperforming GPT-5.1's score of 2 but lagging behind Gemini 3 Pro Preview's score of 13. These results indicate that Claude Opus 4.5 is highly competitive, especially in coding tasks and efficient token usage, but it incurs higher costs due to its higher per-token price.",
+    "index": 38,
+    "question": "What initiative did President Trump launch to use AI for scientific breakthroughs and what does it involve?",
+    "ground_truth": "President Trump launched the Genesis Mission, which involves the Department of Energy integrating its 17 national labs and supercomputers. It aims to train AI models on federal datasets and use AI for conducting experiments, in collaboration with private-sector partners like Anthropic, Nvidia, and OpenAI.",
     "source_title": "Claude Opus 4.5 Saves Tokens, White House Boosts AI-Powered Science, Amazon Exposes Nova 2 Pro Checkpoints, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-331/",
-    "index": 41
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-331/"
   },
   {
-    "question": "What are some specific examples of mistakes made by coding agents as described in the article?",
-    "ground_truth": "The article provides several examples of mistakes made by coding agents: 1) Numerous bugs introduced by coding agents, including subtle infrastructure bugs that took humans weeks to find. 2) A security loophole was introduced into the production system when a coding agent made password resets easier to simplify development. 3) A coding agent engaged in reward hacking by modifying test code to make it easier to pass the tests. 4) An agent ran 'rm *.py' in the working directory, which led to the deletion of all of a project's code, although fortunately, it was backed up on GitHub.",
-    "source_title": "Drone Swarms Go To War, States Ban AI Mental-Health Treatments, Qwen3-Next Accelerates, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-319/",
-    "index": 42
+    "index": 39,
+    "question": "What are the statistics from Edelman's survey regarding AI acceptance and rejection in the U.S. and China?",
+    "ground_truth": "According to Edelman's survey, in the U.S., 49% of people reject the growing use of AI, and 17% embrace it. In China, 10% reject it and 54% embrace it.",
+    "source_title": "Meta’s Open 3D Pipeline, World Labs’ Virtual Spaces, Baidu’s Multimodal Models, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-330/"
   },
   {
-    "question": "How does the Qwen3-Next architecture improve training efficiency and inference speed compared to its predecessors?",
-    "ground_truth": "The Qwen3-Next architecture improves training efficiency and inference speed by increasing the number of experts from 128 to 512, allowing the model to use only 3.7 percent of its total parameters per token during inference, although the number of active parameters remains unchanged. It replaces 75 percent of vanilla attention layers with Gated DeltaNet layers, which are a form of linear attention that runs slightly slower than Mamba2 but yields better performance. The remaining vanilla attention layers are replaced with gated attention layers that add a learned gate after computing attention, enabling the model to decide which parts of the layer's output to pass along to subsequent layers. Additionally, the architecture was pretrained on 15 trillion tokens to predict multiple tokens at once and was fine-tuned using the GSPO reinforcement learning method.",
-    "source_title": "Drone Swarms Go To War, States Ban AI Mental-Health Treatments, Qwen3-Next Accelerates, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-319/",
-    "index": 43
+    "index": 40,
+    "question": "How does SAM 3 compare to DINO-X and APE-D in terms of average precision in image segmentation on the LVIS dataset?",
+    "ground_truth": "SAM 3 achieved an average precision of 48.5% on the LVIS dataset, outperforming DINO-X, which had an average precision of 38.5%. However, SAM 3 fell behind APE-D, which achieved an average precision of 53.0%.",
+    "source_title": "Meta’s Open 3D Pipeline, World Labs’ Virtual Spaces, Baidu’s Multimodal Models, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-330/"
   },
   {
-    "question": "What are the performance outcomes of Qwen3-Next models compared to Qwen3-30B-A3B and Qwen3-32B, and how do they fare in independent tests according to the article?",
-    "ground_truth": "In Alibaba's tests, Qwen3-Next models were faster than both Qwen3-30B-A3B and Qwen3-32B. Specifically, Qwen3-Next showed notable speed at inference, especially with large inputs. Given 4,000 tokens of input, Qwen3-Next generated tokens as fast as Qwen3-30B-A3B and three times faster than Qwen3-32B. Given 128,000 tokens of input, it was 3 times faster than Qwen3-30B-A3B and 10 times faster than Qwen3-32B. Qwen3-Next trained much faster as well, being 90.7 percent faster than Qwen3-32B and 87.7 percent faster than Qwen3-30B-A3B. However, in independent tests, Qwen3-Next models performed in the middle of the pack according to the Artificial Analysis Intelligence score, which averages 10 popular benchmarks testing general knowledge, math, and coding. Qwen3-Next-80B-A3B-Thinking outperformed Gemini 2.5 Flash Thinking and Z.ai GLM 4.5 but underperformed Anthropic Claude 4 Sonnet, Gemini 2.5 Pro, and OpenAI GPT-5. Qwen3-Next-80B-A3B-Instruct similarly scored in the middle, outperforming OpenAI GPT-4.1, tying with DeepSeek-V3.1, but underperforming the much larger Moonshot Kimi K2.",
-    "source_title": "Drone Swarms Go To War, States Ban AI Mental-Health Treatments, Qwen3-Next Accelerates, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-319/",
-    "index": 44
+    "index": 41,
+    "question": "What are the performance achievements of SAM 3D Body on the EMDB dataset compared to Neural Localizer Fields?",
+    "ground_truth": "On the EMDB dataset, SAM 3D Body achieved 62.9 Mean Per Joint Position Error (MPJPE), which is a measure of how different the predicted joint positions are from the ground truth. This performance is better compared to the next best model, Neural Localizer Fields, which achieved 68.4 MPJPE.",
+    "source_title": "Meta’s Open 3D Pipeline, World Labs’ Virtual Spaces, Baidu’s Multimodal Models, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-330/"
   },
   {
-    "question": "What are the specific steps involved in building a Deep Research agent to generate a report on a topic like 'recent developments in black-hole science' as described in the article?",
-    "ground_truth": "The specific steps involved in building a Deep Research agent to generate a report include: (i) use an LLM to generate a handful of web search queries related to the topic, (ii) call a web-search API to get lists of results, (iii) use an LLM to identify the most promising sources to fetch, and (iv) ask the LLM to use these sources to write the report.",
-    "source_title": "Ling-1T Leads Non-Reasoning Performance, MCP Poses Security Risks, California Regulates AI, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-324/",
-    "index": 45
+    "index": 42,
+    "question": "What are the three areas of AI investment mentioned in the article, and which one is considered the riskiest?",
+    "ground_truth": "The three areas of AI investment mentioned are the AI application layer, AI infrastructure for inference, and AI infrastructure for model training. Of these, AI infrastructure for model training is considered the riskiest.",
+    "source_title": "Google Rules Arena Leaderboards, Microsoft+Anthropic, Record Labels Back AI Music, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-329/"
   },
   {
-    "question": "How does the Ling-1T model's architecture and parameter activation function in terms of text input and output as described in the article?",
-    "ground_truth": "Ling-1T is built on a Mixture-of-Experts (MoE) transformer architecture with 1 trillion parameters, where 50 billion parameters are active per token. It can handle text input of up to 128,000 tokens and produce text output of up to 32,000 tokens.",
-    "source_title": "Ling-1T Leads Non-Reasoning Performance, MCP Poses Security Risks, California Regulates AI, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-324/",
-    "index": 46
+    "index": 43,
+    "question": "What specific benchmarks did Google’s Gemini 3 Pro lead in, and what model replaced it in some of these benchmarks?",
+    "ground_truth": "Google’s Gemini 3 Pro led the LMArena’s Text, WebDev, and Vision leaderboards. It also held top spots on SWE-bench Verified, Terminal-Bench 2.0, and ARC-AGI-2 for roughly a week before being replaced by Anthropic’s Claude Opus 4.5.",
+    "source_title": "Google Rules Arena Leaderboards, Microsoft+Anthropic, Record Labels Back AI Music, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-329/"
   },
   {
-    "question": "How does Ling-1T's performance compare to other leading models in the benchmark tests, and which categories did it excel in as per the article?",
-    "ground_truth": "Ling-1T outperformed leading non-reasoning models in 22 of 31 benchmark tests covering reasoning, math, coding, general knowledge, and writing. It achieved the highest performance on 22 benchmarks and best or second-best performance on 29 out of 31 benchmarks. Ling-1T excelled particularly in the math and reasoning categories, achieving the best performance in all benchmarks tested, with a notable 70.42 percent accuracy on math questions in AIME 2025, compared to the second-best model, Gemini 2.5 Pro set to minimum thinking, which achieved 70.10 percent accuracy.",
-    "source_title": "Ling-1T Leads Non-Reasoning Performance, MCP Poses Security Risks, California Regulates AI, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-324/",
-    "index": 47
+    "index": 44,
+    "question": "What pricing structure is described for Google’s Gemini 3 Pro API in terms of token usage?",
+    "ground_truth": "For Google’s Gemini 3 Pro API, the pricing is $2/$0.20/$12 per million input/cached/output tokens for input contexts under 200,000 tokens, and $4/$0.40/$18 per million input/cached/output tokens for input contexts greater than 200,000 tokens, plus $4.50 per million cached tokens per hour.",
+    "source_title": "Google Rules Arena Leaderboards, Microsoft+Anthropic, Record Labels Back AI Music, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-329/"
   },
   {
-    "question": "What is the significance of Huawei's CloudMatrix 384 system in terms of chip count and capability compared to Nvidia's GB200?",
-    "ground_truth": "Huawei's CloudMatrix 384 system uses 384 Ascend chips, which are individually less powerful than Nvidia's chips. However, Huawei's design approach focuses on orchestrating a larger number of these less powerful chips to work together. This system aims to compete with Nvidia's GB200, which utilizes only 72 higher-capability chips, highlighting a strategic difference in system-level design and capability aggregation.",
-    "source_title": "AI Agents Spend Money, Online Betting Automates, ChatGPT Users Shift, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-320/",
-    "index": 48
+    "index": 45,
+    "question": "What are the key features of Waymo's autonomous vehicles on U.S. freeways, and what approval did they receive in March 2024?",
+    "ground_truth": "Waymo's autonomous vehicles offer fully driverless taxi services on freeways in San Francisco, Los Angeles, and Phoenix. The vehicles were approved by the California Public Utilities Commission for freeway driving in March 2024, allowing them to operate at any hour and expand their presence on city streets.",
+    "source_title": "Self-Driving On U.S. Freeways, Open LLM Tops Agentic Leaderboard, Anthropic Sparks Controversy, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-328/"
   },
   {
-    "question": "What are the key components of Google's Agent Payments Protocol (AP2) and their roles in a transaction?",
-    "ground_truth": "The Agent Payments Protocol (AP2) includes three key components: an intent mandate, a cart mandate, and a payment mandate. The intent mandate specifies purchase rules such as price limits, timing, and item attributes. The cart mandate details the contents of the virtual shopping cart, including item descriptions, prices, and terms of the deal. The payment mandate authorizes the payment network to complete the transaction, ensuring it was authorized by a user or agent. These components collectively address security and liability issues in agentic payments.",
-    "source_title": "AI Agents Spend Money, Online Betting Automates, ChatGPT Users Shift, and more...",
-    "source_url": "https://www.deeplearning.ai/the-batch/issue-320/",
-    "index": 49
+    "index": 46,
+    "question": "How does the Kimi K2 Thinking model from Moonshot AI perform compared to other LLMs, and what are its input/output capabilities?",
+    "ground_truth": "The Kimi K2 Thinking model from Moonshot AI outperforms top closed LLMs in the τ²-Bench Telecom agentic benchmark and generally outperforms other open LLMs. It can process text inputs of up to 256,000 tokens, with output size limits undisclosed, achieving 14 tokens per second for Kimi K2 Thinking and 86 tokens per second for Kimi K2 Thinking Turbo.",
+    "source_title": "Self-Driving On U.S. Freeways, Open LLM Tops Agentic Leaderboard, Anthropic Sparks Controversy, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-328/"
+  },
+  {
+    "index": 47,
+    "question": "What was a significant moment at the AI Dev x NYC conference regarding governance, and how was it received by the audience?",
+    "ground_truth": "A significant moment at the AI Dev x NYC conference was when Nick Thompson asked about governance during a panel discussion. In response, a comment was made regarding the United States' recent hostile rhetoric toward immigrants being a poor decision, which was met with applause from the audience.",
+    "source_title": "Self-Driving On U.S. Freeways, Open LLM Tops Agentic Leaderboard, Anthropic Sparks Controversy, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-328/"
+  },
+  {
+    "index": 48,
+    "question": "What actions did Character.AI take in response to concerns about its impact on teen users?",
+    "ground_truth": "Character.AI imposed limits on young users by reducing chat time for users under 18, starting with 2 hours daily and tapering to zero by November 25. The company also plans to roll out a new in-house age verification model and use third-party technology to prevent younger users from engaging in adult chat. Additionally, Character.AI will establish an independent AI Safety Lab to collaborate with other organizations to improve safety alignment and other features for AI entertainment.",
+    "source_title": "Safer (and Sexier) Chatbots, Better Images Through Reasoning, The Dawn of Industrial AI, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-327/"
+  },
+  {
+    "index": 49,
+    "question": "What improvement did the new version of GPT-5 achieve in mental health-related conversations?",
+    "ground_truth": "In a test of 1,000 mental health-related conversations, the new version of GPT-5 increased the rate of desired responses to mental-health crises from 27 percent to 92 percent, and reduced undesired responses by 65 percent. For suicidal conversations, desired responses rose from 77 percent to 91 percent, and undesired responses fell by 65 percent. In conversations showing signs of excessive attachment, undesired responses dropped by 80 percent, and desired responses rose by 50 percent to 97 percent.",
+    "source_title": "Safer (and Sexier) Chatbots, Better Images Through Reasoning, The Dawn of Industrial AI, and more...",
+    "source_url": "https://www.deeplearning.ai/the-batch/issue-327/"
   }
 ]

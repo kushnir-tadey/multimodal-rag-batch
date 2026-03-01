@@ -15,33 +15,46 @@ OUTPUT_PATH = Path("data/golden_dataset.json")
 
 def generate_qa_pairs(text, title, num_questions=3):
     text_sample = text[:10000] if len(text) > 10000 else text
-    
-    prompt = f"""
-    You are an expert examiner creating a test dataset for a RAG system.
-    
-    Article Title: {title}
-    Article Text: {text_sample}{" (truncated)" if len(text) > 10000 else ""}
+    truncated_note = " (text truncated for length)" if len(text) > 10000 else ""
 
-    Task:
-    1. Create {num_questions} different, difficult, specific questions that can be answered using this text.
-    2. For each question, write a detailed and factual Ground Truth answer.
-    3. Ignore generic questions like "What is this article about?". Ask about specific specs, numbers, names, comparisons, or technical details.
-    4. Ensure questions cover different aspects of the article (e.g., technical specs, comparisons, implications, specific examples).
+    prompt = f"""You are an expert examiner who creates evaluation datasets for Retrieval-Augmented Generation (RAG) systems. Your goal is to produce question–answer pairs that can be used to measure how well a RAG system retrieves and grounds answers in the given article.
 
-    Output format (JSON only):
+## Context
+
+**Article title:** {title}
+**Article text:**{truncated_note}
+
+{text_sample}
+
+## Task
+
+Generate exactly {num_questions} question–answer pairs. For each pair:
+- **Question:** Write a question that can be answered only using the article above. Use specific questions about facts, numbers, names, comparisons, or technical details. Cover different aspects of the article (e.g., technical specs, comparisons, implications, or concrete examples).
+- **Ground truth:** Write a factual answer in 2–5 sentences, using only information from the article. Be precise and cite key details (numbers, names, dates) so an evaluator can check whether a RAG answer is grounded.
+
+## Example
+
+Input: An article about a new AI model that uses 512 experts and Gated DeltaNet layers.
+
+Good output:
+{{
+  "questions": [
     {{
-        "questions": [
-            {{
-                "question": "...",
-                "ground_truth": "..."
-            }},
-            {{
-                "question": "...",
-                "ground_truth": "..."
-            }}
-        ]
+      "question": "How many experts does the model use and what architecture does it use for speed?",
+      "ground_truth": "The model uses 512 experts. It uses Gated DeltaNet layers for speed."
     }}
-    """
+  ]
+}}
+
+## Output
+
+Return valid JSON only, with this exact structure. No other text before or after the JSON.
+{{
+  "questions": [
+    {{ "question": "<your question>", "ground_truth": "<your answer>" }},
+    {{ "question": "<your question>", "ground_truth": "<your answer>" }}
+  ]
+}}"""
 
     try:
         response = client.chat.completions.create(
