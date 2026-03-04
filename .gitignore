@@ -1,6 +1,3 @@
-# ----------------------
-# Python & Runtime
-# ----------------------
 __pycache__/
 *.py[cod]
 *$py.class
@@ -22,28 +19,17 @@ wheels/
 *.egg
 MANIFEST
 
-# ----------------------
-# Environments & Config
-# ----------------------
-# Virtual Environments
 venv/
 env/
 .venv/
 ENV/
 
-# Environment Variables
 .env
 
-# ----------------------
-# Logs & Databases
-# ----------------------
 *.log
 pip-log.txt
 *.sqlite3
 
-# ----------------------
-# Testing & Quality
-# ----------------------
 .tox/
 .nox/
 .coverage
@@ -52,29 +38,13 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# ----------------------
-# IDEs & Editors
-# ----------------------
-# VS Code
 .vscode/
-
-# PyCharm / IntelliJ
 .idea/
-
-# OS Specific
 .DS_Store
 Thumbs.db
 
-# ----------------------
-# Project Specific (RAG Data)
-# ----------------------
-# Ignore all raw and processed data artifacts
 data/raw/
 data/processed/
 data/images/
-
-# Ignore Vector Database Indexes
 data/faiss_index/
-
-# Ignore generated evaluation reports
 data/evaluation_results.csv

@@ -18,14 +18,21 @@ services:
         else
           INDEX_PATH=data/faiss_index/text.index;
         fi;
-        if [ ! -f \"$$INDEX_PATH\" ]; then
+        FORCE=$${FORCE_INIT:-};
+        if [ -n \"$$FORCE\" ] && echo \"$$FORCE\" | grep -qiE '^(1|true|yes)$'; then
+          echo 'FORCE_INIT set: running full pipeline from scratch...';
+          echo '1. Running Scraper...';
+          python -m src.scraping.batch_scraper;
+          echo '2. Running Indexer...';
+          python -m src.indexing.indexer;
+        elif [ ! -f \"$$INDEX_PATH\" ]; then
           echo 'First run detected! Initializing data...';
           echo '1. Running Scraper...';
           python -m src.scraping.batch_scraper;
           echo '2. Running Indexer...';
           python -m src.indexing.indexer;
         else
-          echo 'Index found. Skipping initialization.';
+          echo 'Index found. Skipping initialization. (Set FORCE_INIT=1 to re-run from scratch.)';
         fi;
         RUN_EVAL=$${RUN_EVALUATION:-};
         if [ -n \"$$RUN_EVAL\" ] && echo \"$$RUN_EVAL\" | grep -qiE '^(1|true|yes)$'; then

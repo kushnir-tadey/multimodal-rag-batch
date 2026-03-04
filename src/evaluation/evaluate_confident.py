@@ -253,7 +253,6 @@ def run_evaluation(
 
 
 if __name__ == "__main__":
-    # Parse command-line arguments
     question_indices = None
     all_questions = False
     test_name = "RAG Evaluation"

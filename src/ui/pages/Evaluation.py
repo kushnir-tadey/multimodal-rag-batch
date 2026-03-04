@@ -246,10 +246,8 @@ filtered_df = df.copy()
 for metric, min_value in filter_values.items():
     if metric in df.columns:
         if metric == 'hallucination_rate':
-            # For hallucination rate, filter by max (lower is better)
             filtered_df = filtered_df[filtered_df[metric] <= min_value]
         else:
-            # For other metrics, filter by min (higher is better)
             filtered_df = filtered_df[filtered_df[metric] >= min_value]
 
 display_cols = ['user_input', 'faithfulness', 'answer_relevancy', 'context_precision', 'context_recall', 'hallucination_rate']

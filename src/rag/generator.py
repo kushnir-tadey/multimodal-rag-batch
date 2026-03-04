@@ -17,7 +17,6 @@ from src.config import LLM_MODEL
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-# Retry transient connection/timeout errors once
 LLM_RETRY_DELAY_SEC = 2
 LLM_MAX_RETRIES = 2
 

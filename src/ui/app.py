@@ -1,6 +1,7 @@
 import math
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -12,6 +13,7 @@ import streamlit as st
 from src.rag.retriever import MultimodalRetriever
 from src.rag.generator import generate_answer
 from src.rag.context import process_results_for_llm
+from src.rag.reranker import rerank
 
 st.set_page_config(page_title="The Batch RAG", layout="wide")
 
@@ -40,6 +42,8 @@ if 'generated_answer' not in st.session_state:
     st.session_state.generated_answer = ""
 if 'unique_docs' not in st.session_state: 
     st.session_state.unique_docs = []
+if 'article_images' not in st.session_state:
+    st.session_state.article_images = []
 
 @st.cache_resource
 def load_retriever():
@@ -63,11 +67,16 @@ with st.sidebar:
         
     st.divider()
     temperature = st.slider("Creativity", 0.0, 1.0, 0.0, 0.1)
+    include_images_in_llm = st.checkbox("Include images in answer generation", value=True, help="Send retrieved images to the LLM (vision) for richer answers.")
     items_per_page = st.number_input("Grid items per page", 3, 12, 6)
 
 with st.form("search_form"):
     query = st.text_input("Enter your question:", placeholder="e.g., What is new in robotics?")
     submit_button = st.form_submit_button("Search & Answer")
+
+def _rrf_score(rank_1based: int, k: int = 60) -> float:
+    return 1.0 / (k + rank_1based)
+
 
 if submit_button and query:
     if not retriever:
@@ -75,18 +84,68 @@ if submit_button and query:
         st.stop()
 
     with st.spinner("Retrieving & generating..."):
-        results = retriever.search(query, k=top_k)
-        query_terms = [t.lower() for t in query.split() if len(t) > 3]
-        for item in results:
-            content = (item.get("title", "") + " " + item.get("content", "")).lower()
-            if any(t in content for t in query_terms):
-                item["score"] = item.get("score", 0) + 0.2
+        raw_results = retriever.search(query, k=top_k)
+        text_results = [r for r in raw_results if r.get("type") == "text"]
+        image_results = [r for r in raw_results if r.get("type") == "image"]
+
+        if text_results:
+            text_reranked = rerank(query, text_results, top_k=min(top_k, len(text_results)), content_key="content", title_key="title")
+        else:
+            text_reranked = []
+
+        for rank, item in enumerate(text_reranked, start=1):
+            item["score"] = _rrf_score(rank)
+        image_with_rrf = []
+        for rank, item in enumerate(image_results, start=1):
+            copy = dict(item)
+            copy["score"] = _rrf_score(rank)
+            image_with_rrf.append(copy)
+        results = text_reranked + image_with_rrf
         results.sort(key=lambda x: x["score"], reverse=True)
+
         unique_docs, text_context_for_llm = process_results_for_llm(results)
-        ans = generate_answer(query, text_context_for_llm, temperature=temperature)
+
+        url_counts = Counter(r.get("url") for r in text_reranked if r.get("url"))
+        primary_url = url_counts.most_common(1)[0][0] if url_counts else None
+
+        cited_urls = {d["url"] for d in unique_docs if d.get("url")}
+        max_display = 3
+        max_llm = 5
+
+        relevant_imgs = []
+        if primary_url:
+            primary_imgs = retriever.get_article_images({primary_url})
+            scored_primary = retriever.score_images(query, primary_imgs) if primary_imgs else []
+            relevant_imgs.extend(scored_primary)
+
+        secondary_urls = cited_urls - ({primary_url} if primary_url else set())
+        if secondary_urls and len(relevant_imgs) < max_llm:
+            secondary_imgs = retriever.get_article_images(secondary_urls)
+            scored_secondary = retriever.score_images(query, secondary_imgs) if secondary_imgs else []
+            remaining = max_llm - len(relevant_imgs)
+            relevant_imgs.extend(scored_secondary[:remaining])
+
+        if relevant_imgs:
+            best = relevant_imgs[0].get("combined_score", 0)
+            threshold = best * 0.5 if best > 0 else best * 1.5
+            relevant_imgs = [img for img in relevant_imgs if img.get("combined_score", 0) >= threshold]
+
+        next_id = len(unique_docs) + 1
+        for img_item in relevant_imgs[:max_llm]:
+            unique_docs.append({"id": next_id, "title": img_item.get("title", "Image"), "url": img_item.get("url", "")})
+            text_context_for_llm.append({
+                "type": "image",
+                "id": next_id,
+                "title": img_item.get("title", ""),
+                "image_path": img_item["image_path"],
+            })
+            next_id += 1
+
+        ans = generate_answer(query, text_context_for_llm, temperature=temperature, include_images=include_images_in_llm)
         st.session_state.search_results = results
         st.session_state.generated_answer = ans
         st.session_state.unique_docs = unique_docs
+        st.session_state.article_images = relevant_imgs[:max_display]
         st.session_state.current_page = 1
 
 if st.session_state.search_results:
@@ -101,25 +160,32 @@ if st.session_state.search_results:
                 for doc in st.session_state.unique_docs:
                     st.markdown(f"**[{doc['id']}]** [{doc['title']}]({doc['url']})")
 
-    image_results = [item for item in st.session_state.search_results if item["type"] == "image"]
-    
-    seen_paths = set()
-    unique_images = []
-    for img in image_results:
-        img_path = img.get('image_path')
-        if img_path and img_path not in seen_paths:
-            seen_paths.add(img_path)
-            unique_images.append(img)
-        if len(unique_images) >= 3:
-            break
-    
-    if unique_images:
+    article_images = st.session_state.get("article_images", [])
+    if article_images:
+        seen_paths = set()
+        unique_images = []
+        for img in article_images:
+            img_path = img.get("image_path")
+            if img_path and img_path not in seen_paths:
+                seen_paths.add(img_path)
+                unique_images.append(img)
+        if unique_images:
+            st.divider()
+            st.markdown("### Relevant Images")
+            if len(unique_images) == 1:
+                left, center, right = st.columns([1, 2, 1])
+                with center:
+                    st.image(unique_images[0]["image_path"], use_container_width=True)
+                    st.caption(f"From: {unique_images[0].get('title', '')[:60]}")
+            else:
+                cols = st.columns(min(len(unique_images), 3))
+                for i, img in enumerate(unique_images[:3]):
+                    with cols[i]:
+                        st.image(img["image_path"], use_container_width=True)
+                        st.caption(f"From: {img.get('title', '')[:60]}")
+    else:
         st.divider()
-        st.markdown("### Relevant Images")
-        cols = st.columns(3)
-        for i, img in enumerate(unique_images):
-            with cols[i]:
-                st.image(img['image_path'], use_container_width=True)
+        st.caption("No relevant images found for this question.")
 
     st.divider()
     results = st.session_state.search_results

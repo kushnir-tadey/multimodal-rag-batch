@@ -97,15 +97,23 @@ def build_multimodal_index(
         cleaned_text = clean_text(art.get("text", ""))
         chunks = chunker.chunk_text(cleaned_text)
 
+        all_local_images: List[str] = []
+        for p in (art.get("local_image_paths") or []):
+            if p:
+                all_local_images.append(p)
+        legacy_path = art.get("image_path") or art.get("local_image_path")
+        if legacy_path and legacy_path not in all_local_images:
+            all_local_images.append(legacy_path)
+
         processed_articles.append(
             {
                 "url": art.get("url", ""),
                 "title": art.get("title", ""),
                 "text": cleaned_text,
                 "chunks": chunks,
-                # Keep both remote and local image refs if available.
                 "image_url": art.get("top_image_url") or art.get("image_url"),
                 "local_image_path": art.get("local_image_path") or art.get("image_path"),
+                "local_image_paths": all_local_images,
             }
         )
 
@@ -120,8 +128,7 @@ def build_multimodal_index(
             })
             doc_id_counter += 1
 
-        raw_img_path = art.get("image_path") or art.get("local_image_path")
-        if raw_img_path:
+        for img_idx, raw_img_path in enumerate(all_local_images):
             clean_filename = str(raw_img_path).replace("\\", "/").split("/")[-1]
             clean_image_path = DATA_DIR / "images" / clean_filename
 
@@ -137,7 +144,9 @@ def build_multimodal_index(
                         "title": art.get("title", ""),
                         "url": art.get("url", ""),
                         "image_path": str(clean_image_path),
-                        "content": "[Visual Content]"
+                        "content": "[Visual Content]",
+                        "is_hero": img_idx == 0,
+                        "image_position": img_idx,
                     })
                     doc_id_counter += 1
                 except Exception as e:
@@ -160,14 +169,14 @@ def build_multimodal_index(
         image_batch = torch.stack(image_tensors)
         with torch.no_grad(), torch.cuda.amp.autocast():
             image_emb_torch = siglip_model.encode_image(image_batch)
-            
+
         image_emb_np = image_emb_torch.cpu().numpy().astype('float32')
         faiss.normalize_L2(image_emb_np)
-        
+
         d_img = image_emb_np.shape[1]
         image_index = faiss.IndexFlatIP(d_img)
         image_index.add(image_emb_np)
-        
+
         faiss.write_index(image_index, str(image_index_path))
         with open(image_metadata_path, "w", encoding="utf-8") as f:
             json.dump(image_metadata, f, indent=2)

@@ -35,7 +35,6 @@ IMAGE_EMBEDDING_MODEL = os.getenv("IMAGE_EMBEDDING_MODEL", "ViT-B-16-SigLIP")
 IMAGE_EMBEDDING_PRETRAINED = os.getenv("IMAGE_EMBEDDING_PRETRAINED", "webli")
 LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
-# Set FAISS_INDEX_SUBDIR to a subdir name (e.g. "bge-m3_siglip-b16") to use an experiment index.
 FAISS_INDEX_SUBDIR = os.getenv("FAISS_INDEX_SUBDIR", "")
 EFFECTIVE_INDEX_DIR = (INDEX_DIR / FAISS_INDEX_SUBDIR) if FAISS_INDEX_SUBDIR else INDEX_DIR
 

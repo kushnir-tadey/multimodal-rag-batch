@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import random
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import List, Optional
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -19,13 +20,16 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 HEADERS = {
-    # human like browser.
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/91.0.4472.124 Safari/537.36"
     )
 }
+
+
+MIN_IMAGE_FILENAME_LEN = 5
+SKIP_IMAGE_PATTERNS = {"logo", "icon", "favicon", "avatar", "badge", "sprite", "pixel", "tracking"}
 
 
 @dataclass
@@ -35,10 +39,11 @@ class BatchArticle:
     text: str
     top_image_url: Optional[str] = None
     local_image_path: Optional[str] = None
+    image_urls: Optional[List[str]] = None
+    local_image_paths: Optional[List[str]] = None
 
 
 def fetch_html(url: str, timeout: int = 20) -> Optional[str]:
-    """Return HTML for a URL or None on failure."""
     try:
         response = requests.get(url, headers=HEADERS, timeout=timeout)
         if response.status_code == 429:
@@ -47,13 +52,12 @@ def fetch_html(url: str, timeout: int = 20) -> Optional[str]:
             return None
         response.raise_for_status()
         return response.text
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("Failed to fetch %s: %s", url, exc)
         return None
 
 
 def parse_archive_page(html: str) -> List[str]:
-    """Extract article links from an archive page."""
     soup = BeautifulSoup(html, "html.parser")
     links: List[str] = []
 
@@ -63,7 +67,6 @@ def parse_archive_page(html: str) -> List[str]:
             continue
         links.append(urljoin(BASE_URL, href))
 
-    # De‑duplicate while preserving order
     seen: set[str] = set()
     unique_links: List[str] = []
     for link in links:
@@ -74,13 +77,14 @@ def parse_archive_page(html: str) -> List[str]:
     return unique_links
 
 
-def download_image(url: str, dest_dir: Path = IMAGES_DIR) -> Optional[Path]:
-    """Download an image and return the local path, or None on failure."""
+def download_image(url: str, dest_dir: Path = IMAGES_DIR, prefix: str = "") -> Optional[Path]:
     dest_dir.mkdir(parents=True, exist_ok=True)
 
     filename = url.split("/")[-1].split("?")[0]
-    if not filename or len(filename) > 50:
+    if not filename or len(filename) > 80:
         filename = "image.jpg"
+    if prefix:
+        filename = f"{prefix}_{filename}"
 
     dst = dest_dir / filename
     if dst.exists():
@@ -98,8 +102,24 @@ def download_image(url: str, dest_dir: Path = IMAGES_DIR) -> Optional[Path]:
         return None
 
 
+def _is_useful_image_url(url: str) -> bool:
+    if not url or url.startswith("data:"):
+        return False
+    parsed = urlparse(url)
+    path_lower = parsed.path.lower()
+    filename = path_lower.split("/")[-1]
+    if len(filename) < MIN_IMAGE_FILENAME_LEN:
+        return False
+    if any(skip in path_lower for skip in SKIP_IMAGE_PATTERNS):
+        return False
+    valid_exts = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg")
+    if not any(filename.endswith(ext) for ext in valid_exts):
+        if "image" not in parsed.path.lower():
+            return False
+    return True
+
+
 def scrape_article(url: str) -> Optional[BatchArticle]:
-    """Scrape a single article URL into a BatchArticle instance."""
     config = Config()
     config.browser_user_agent = HEADERS["User-Agent"]
     config.request_timeout = 20
@@ -113,19 +133,26 @@ def scrape_article(url: str) -> Optional[BatchArticle]:
         return None
 
     if not article.text or len(article.text) < 100:
-        # Ignore empty or trivially short articles.
         return None
+
+    all_image_urls: List[str] = []
+    seen: set[str] = set()
+    for img_url in (article.images or set()):
+        if img_url in seen or not _is_useful_image_url(img_url):
+            continue
+        seen.add(img_url)
+        all_image_urls.append(img_url)
 
     return BatchArticle(
         url=url,
         title=article.title or "",
         text=article.text or "",
         top_image_url=article.top_image,
+        image_urls=all_image_urls,
     )
 
 
 def scrape_batch_archive(limit: int = 10) -> None:
-    """Walk the Batch archive and persist up to `limit` articles to disk."""
     articles: List[BatchArticle] = []
     page = 1
     empty_pages_in_a_row = 0
@@ -159,15 +186,23 @@ def scrape_batch_archive(limit: int = 10) -> None:
             if not scraped:
                 continue
 
+            art_prefix = f"art{len(articles)}"
             if scraped.top_image_url:
-                local_image = download_image(scraped.top_image_url)
+                local_image = download_image(scraped.top_image_url, prefix=art_prefix)
                 scraped.local_image_path = str(local_image) if local_image else None
+
+            local_paths: List[str] = []
+            for img_url in (scraped.image_urls or []):
+                local_img = download_image(img_url, prefix=art_prefix)
+                if local_img:
+                    local_paths.append(str(local_img))
+            scraped.local_image_paths = local_paths if local_paths else None
+            logger.info("  Downloaded %d images for article", len(local_paths))
 
             articles.append(scraped)
             added_on_page += 1
             logger.info("Saved article %d/%d: %s", len(articles), limit, scraped.title)
 
-            # Avoid hammering the site.
             time.sleep(random.uniform(2.0, 5.0))
 
         empty_pages_in_a_row = 0 if added_on_page else empty_pages_in_a_row + 1
@@ -182,4 +217,9 @@ def scrape_batch_archive(limit: int = 10) -> None:
 
 
 if __name__ == "__main__":
-    scrape_batch_archive(limit=50)
+    limit_str = os.getenv("SCRAPER_ARTICLE_LIMIT", "50")
+    try:
+        limit = int(limit_str)
+    except ValueError:
+        limit = 50
+    scrape_batch_archive(limit=limit)

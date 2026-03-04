@@ -84,10 +84,8 @@ def analyze_faithfulness(question: str, answer: str, contexts: List[str]) -> Dic
     """
     Complete faithfulness analysis: extract claims, verify each, calculate score.
     """
-    # Step 1: Extract Claims
     claims = extract_claims(answer)
     
-    # Step 2: Verify Each Claim
     verified_claims = []
     unsupported_claims = []
     

@@ -1,7 +1,7 @@
 import json
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Dict, List, Optional, Set
 
 import faiss
 import numpy as np
@@ -85,7 +85,7 @@ class MultimodalRetriever:
                 D, I = self.text_index.search(query_vec_text, k)
                 for rank, idx in enumerate(I[0]):
                     if idx != -1 and idx < len(self.text_metadata):
-                        meta = self.text_metadata[idx]
+                        meta = dict(self.text_metadata[idx])
                         meta["score"] = float(D[0][rank])
                         results.append(meta)
             except Exception as e:
@@ -105,10 +105,97 @@ class MultimodalRetriever:
                 D, I = self.image_index.search(query_vec_img_np, k=3)
                 for rank, idx in enumerate(I[0]):
                     if idx != -1 and idx < len(self.image_metadata):
-                        meta = self.image_metadata[idx]
+                        meta = dict(self.image_metadata[idx])
                         meta["score"] = float(D[0][rank])
                         results.append(meta)
             except Exception as e:
                 print(f"Error searching images: {e}")
 
         return results
+
+    def get_article_images(self, article_urls: Set[str], *, skip_hero: bool = True) -> List[Dict]:
+        if not self.image_index or not article_urls:
+            return []
+        results = []
+        for m in self.image_metadata:
+            if m.get("url") not in article_urls:
+                continue
+            if skip_hero and m.get("is_hero", False):
+                continue
+            results.append(dict(m))
+        return results
+
+    @staticmethod
+    def _filename_keyword_overlap(query: str, image_path: str) -> float:
+        import re as _re
+        fname = image_path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+        fname = _re.sub(r"^art\d+_", "", fname)
+        fname_tokens = set(_re.split(r"[\s_\-]+", fname.lower())) - {""}
+        query_tokens = set(_re.split(r"\W+", query.lower())) - {
+            "", "what", "is", "the", "a", "an", "in", "of", "how", "does",
+            "new", "about", "are", "do", "did", "was", "were", "can", "could",
+            "and", "or", "to", "with", "for", "that", "this", "it", "its",
+            "by", "from", "on", "at", "as", "be", "been", "has", "have",
+            "had", "not", "but", "which", "their", "they", "we", "our",
+            "especially", "particularly",
+        }
+        if not query_tokens or not fname_tokens:
+            return 0.0
+        overlap = len(query_tokens & fname_tokens)
+        return max(overlap / len(query_tokens), overlap / len(fname_tokens))
+
+    def score_images(
+        self,
+        query: str,
+        images: List[Dict],
+        *,
+        keyword_weight: float = 0.5,
+        position_weight: float = 0.03,
+    ) -> List[Dict]:
+        if not images or not self.image_index:
+            return []
+        idx_map = {}
+        for i, meta in enumerate(self.image_metadata):
+            path = meta.get("image_path")
+            if path:
+                idx_map[path] = i
+
+        target_indices = []
+        matched_images = []
+        for img in images:
+            idx = idx_map.get(img.get("image_path"))
+            if idx is not None:
+                target_indices.append(idx)
+                matched_images.append(img)
+        if not target_indices:
+            return []
+
+        with torch.no_grad():
+            ht = self.siglip_tokenizer.tokenizer
+            enc = ht([query], return_tensors="pt", padding=True, truncation=True)
+            input_ids = enc["input_ids"].to(next(self.siglip_model.parameters()).device)
+            query_vec = self.siglip_model.encode_text(input_ids)
+        query_np = query_vec.cpu().numpy().astype("float32")
+        faiss.normalize_L2(query_np)
+
+        all_vecs = np.array(
+            [self.image_index.reconstruct(int(idx)) for idx in target_indices],
+            dtype="float32",
+        )
+        scores = (all_vecs @ query_np.T).flatten()
+
+        max_pos = max((img.get("image_position", 0) for img in matched_images), default=1) or 1
+
+        scored = []
+        for img, s in zip(matched_images, scores):
+            copy = dict(img)
+            raw = float(s)
+            pos = copy.get("image_position", 0)
+            norm_pos = pos / max_pos
+            kw = self._filename_keyword_overlap(query, copy.get("image_path", ""))
+            copy["siglip_score"] = raw
+            copy["keyword_score"] = kw
+            copy["combined_score"] = raw + keyword_weight * kw + position_weight * norm_pos
+            scored.append(copy)
+        scored.sort(key=lambda x: x["combined_score"], reverse=True)
+        return scored

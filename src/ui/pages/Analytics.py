@@ -87,7 +87,6 @@ with c4:
 st.divider()
 tab_content, tab_structure = st.tabs(["📈 Content Trends", "🏗️ Structural Health"])
 
-# === TAB 1: Content (N-Grams) ===
 with tab_content:
     st.subheader("Keyword Analysis")
     
@@ -123,13 +122,11 @@ with tab_content:
     ax.set_ylabel("")
     st.pyplot(fig)
 
-# === TAB 2: Structure (New Charts) ===
 with tab_structure:
     st.subheader("Chunking Health Check")
     
     col_chart1, col_chart2 = st.columns(2)
     
-    # Chart 1: Chunks per Article
     with col_chart1:
         st.markdown("**1. Distribution of Chunks per Article**")
         
@@ -139,14 +136,12 @@ with tab_structure:
         ax1.set_ylabel("Article Count")
         st.pyplot(fig1)
 
-    # Chart 2: Words per Chunk
     with col_chart2:
         st.markdown("**2. Distribution of Words per Chunk**")
         
         fig2, ax2 = plt.subplots(figsize=(6, 4))
         sns.histplot(all_chunk_word_counts, bins=30, kde=True, color='salmon', ax=ax2)
         
-        # Add a vertical line for the mean
         ax2.axvline(mean_chunk_size, color='red', linestyle='--', label=f'Mean ({mean_chunk_size:.0f})')
         ax2.legend()
         
@@ -171,7 +166,6 @@ for item in batch:
     with st.expander(item.get("title", "No Title"), expanded=False):
         st.markdown(f"**Source:** [{item.get('url', '#')}]({item.get('url', '#')})")
         
-        # Show chunk stats for this specific article
         chunks = item.get('chunks', [])
         avg_len = np.mean([len(c.split()) for c in chunks]) if chunks else 0
         st.caption(f"Chunks: {len(chunks)} | Avg Size: {avg_len:.0f} words")

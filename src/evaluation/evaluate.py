@@ -1,8 +1,9 @@
 import json
 import os
 import sys
+from collections import Counter
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 import pandas as pd
 from datasets import Dataset
@@ -17,6 +18,7 @@ from ragas.metrics import (
 
 from src.rag.context import process_results_for_llm
 from src.rag.generator import generate_answer
+from src.rag.reranker import rerank
 from src.rag.retriever import MultimodalRetriever
 
 load_dotenv()
@@ -54,11 +56,57 @@ def run_ragas_evaluation(
         if verbose:
             print(f"\n   [{idx + 1}/{len(golden_data)}] Q: {query[:60]}...")
 
-        retrieval_results = retriever.search(query, k=10)
-        _, llm_context_items = process_results_for_llm(retrieval_results)
-        retrieved_text_list = [item["content"] for item in llm_context_items]
+        raw_results = retriever.search(query, k=10)
+        text_results = [r for r in raw_results if r.get("type") == "text"]
+        image_results = [r for r in raw_results if r.get("type") == "image"]
+        if text_results:
+            text_reranked = rerank(query, text_results, top_k=min(10, len(text_results)), content_key="content", title_key="title")
+        else:
+            text_reranked = []
+        k_rrf = 60
+        for rank, item in enumerate(text_reranked, start=1):
+            item["score"] = 1.0 / (k_rrf + rank)
+        image_with_rrf = [dict(r) for r in image_results]
+        for rank, item in enumerate(image_with_rrf, start=1):
+            item["score"] = 1.0 / (k_rrf + rank)
+        retrieval_results = text_reranked + image_with_rrf
+        retrieval_results.sort(key=lambda x: x["score"], reverse=True)
+
+        unique_docs, llm_context_items = process_results_for_llm(retrieval_results)
+
+        url_counts = Counter(r.get("url") for r in text_reranked if r.get("url"))
+        primary_url = url_counts.most_common(1)[0][0] if url_counts else None
+        cited_urls = {d["url"] for d in unique_docs if d.get("url")}
+
+        relevant_imgs = []
+        if primary_url:
+            primary_imgs = retriever.get_article_images({primary_url})
+            scored_primary = retriever.score_images(query, primary_imgs) if primary_imgs else []
+            relevant_imgs.extend(scored_primary)
+        secondary_urls = cited_urls - ({primary_url} if primary_url else set())
+        if secondary_urls and len(relevant_imgs) < 5:
+            secondary_imgs = retriever.get_article_images(secondary_urls)
+            scored_secondary = retriever.score_images(query, secondary_imgs) if secondary_imgs else []
+            relevant_imgs.extend(scored_secondary[:5 - len(relevant_imgs)])
+
+        if relevant_imgs:
+            best = relevant_imgs[0].get("combined_score", 0)
+            threshold = best * 0.5 if best > 0 else best * 1.5
+            relevant_imgs = [img for img in relevant_imgs if img.get("combined_score", 0) >= threshold]
+
+        next_id = len(unique_docs) + 1
+        for img_item in relevant_imgs[:5]:
+            llm_context_items.append({
+                "type": "image",
+                "id": next_id,
+                "title": img_item.get("title", ""),
+                "image_path": img_item["image_path"],
+            })
+            next_id += 1
+
+        retrieved_text_list = [item["content"] for item in llm_context_items if item.get("type") == "text"]
         generated_answer = generate_answer(
-            query, llm_context_items, system_prompt=system_prompt
+            query, llm_context_items, system_prompt=system_prompt, include_images=True
         )
 
         questions.append(query)

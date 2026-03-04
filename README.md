@@ -44,6 +44,12 @@ The easiest way to run the app. No Python installation required.
     | `LLM_MODEL` | Model for generating answers | `gpt-4o-mini` |
     | `FAISS_INDEX_SUBDIR` | Subfolder under `data/faiss_index/` for this config | e.g. `bge-m3_siglip-b16`, or leave empty for default index |
     | `RUN_EVALUATION` | (Docker only) Run RAG evaluation before starting the app | `1`, `true`, or `yes` to run; unset to skip |
+    | `SCRAPER_ARTICLE_LIMIT` | Max number of articles to scrape (local scraper) | e.g. `50` (default) or `100` |
+    | `FORCE_INIT` | (Docker only) Run scraper + indexer from scratch even if index exists | `1`, `true`, or `yes` to force |
+
+    **Note:** For Docker, put `.env` in the **same directory as `docker-compose.yml`** (project root).
+
+    **Known issue (macOS):** Building the image index (SigLIP) can segfault on some Macs. Use **Docker** or a Linux environment to build the full multimodal index reliably.
 
     **Example — OpenAI text embeddings (default):**
     ```ini
@@ -74,6 +80,12 @@ The easiest way to run the app. No Python installation required.
     ```
     *The app will automatically index the data and launch.*
 
+    **Run everything from scratch (Docker):** To force scraper and indexer to run again (e.g. fresh data and index), add to your `.env`:
+    ```ini
+    FORCE_INIT=1
+    ```
+    Then run `docker compose up --build`. Remove `FORCE_INIT` or set it to `0` after the run if you want the next start to skip initialization when the index exists.
+
     **Optional — run evaluation on startup:**  
     To run RAG evaluation (golden dataset generation + RAGAS metrics) before Streamlit starts, add to your `.env` in the **same folder as `docker-compose.yml`**:
     ```ini
@@ -83,6 +95,7 @@ The easiest way to run the app. No Python installation required.
     Leave `RUN_EVALUATION` unset or remove it to skip evaluation and start the app as soon as indexing is done.
 
 4.  **Open:** [http://localhost:8501](http://localhost:8501)
+
 
 ##  Architecture
 
@@ -97,8 +110,8 @@ The easiest way to run the app. No Python installation required.
     * **Storage:** Saves vectors into a local **FAISS** index for millisecond-latency search.
 
 3.  **RAG Engine:**
-    * **Retrieval:** Finds the top-k most relevant chunks based on vector similarity to the user's query.
-    * **Generation:** Feeds the retrieved context to **GPT-4o-mini**, which generates a grounded, accurate answer citing specific sources.
+    * **Retrieval:** FAISS similarity search for text and images; **reranker** (cross-encoder) reranks text chunks; **RRF** fuses text and image scores for a single ordered result list.
+    * **Generation:** Builds context from text + optional images; **GPT-4o-mini** (or configured LLM) produces a grounded answer with strict `[ID]` citations.
 
 4.  **User Interface:**
     * A Streamlit-based web app for interactive search.
@@ -163,7 +176,7 @@ Create a `.env` file in the project root with the same variables as in **Quick S
 
 ### 2. Usage Pipeline
 
-**Step 1 — Scrape data:** Fetches articles and downloads images to `data/images/`.
+**Step 1 — Scrape data:** Fetches articles and downloads images to `data/images/`. Limit is set by `SCRAPER_ARTICLE_LIMIT` in `.env` (default 50).
 
 ```bash
 python -m src.scraping.batch_scraper
@@ -197,19 +210,26 @@ multimodal-rag-batch/
 │   ├── processed/          # Cleaned JSON data for Analytics
 │   └── raw/                # Raw scraped data
 ├── src/
+│   ├── config.py           # Global settings
+│   ├── evaluation/         # Golden dataset & RAGAS evaluation
+│   │   ├── generate_dataset.py
+│   │   └── evaluate.py
 │   ├── indexing/           # ETL & Indexing logic
 │   │   ├── chunker.py      # Recursive text splitting
 │   │   └── indexer.py      # Main indexing pipeline
 │   ├── rag/                # RAG Core Modules
+│   │   ├── context.py      # Aggregate results for LLM
 │   │   ├── generator.py    # OpenAI generation logic
-│   │   └── retriever.py    # FAISS search logic
+│   │   ├── reranker.py     # Cross-encoder reranking
+│   │   ├── retriever.py    # FAISS search logic
+│   │   └── text_embedder.py # Text embedding backends
 │   ├── scraping/           # Data collection
 │   │   └── batch_scraper.py
-│   ├── ui/                 # Frontend application
-│   │   ├── pages/
-│   │   │   └── Analytics.py # Dashboard
-│   │   └── app.py          # Main entry point
-│   └── config.py           # Global settings
+│   └── ui/                 # Frontend application
+│       ├── app.py          # Main entry point
+│       └── pages/
+│           ├── Analytics.py   # Dashboard
+│           └── Evaluation.py  # RAG evaluation results
 ├── venv/                   # Virtual Environment
 ├── .env                    # API Keys (Git-ignored)
 ├── .gitignore              # Git ignore rules
@@ -219,16 +239,13 @@ multimodal-rag-batch/
 ##  Technologies Used
 
 * **Core Language:** Python 3.10+
-* **LLM & AI:** OpenAI GPT-4o-mini
+* **LLM:** OpenAI GPT-4o-mini (configurable)
 * **Vector Database:** FAISS (Facebook AI Similarity Search)
-* **Embeddings:** 
-    * **Text:** OpenAI `text-embedding-3-small` (via OpenAI API)
+* **Embeddings:**
+    * **Text:** OpenAI `text-embedding-3-small` or SentenceTransformers `BAAI/bge-m3` (selectable via `.env`)
     * **Images:** SigLIP `ViT-B-16-SigLIP` (via `open-clip-torch`)
+* **Reranker:** Cross-encoder `ms-marco-MiniLM-L-6-v2` (SentenceTransformers)
 * **Web Framework:** Streamlit
-* **Data Processing:**
-    * **LangChain:** Recursive Text Splitting
-    * **NLTK:** Stopword removal & Lemmatization
-    * **Scikit-Learn:** N-gram analysis (Bi-grams/Tri-grams)
-    * **Pandas:** Data manipulation
-    * **BeautifulSoup4:** HTML parsing & scraping
+* **Evaluation:** RAGAS (Faithfulness, Answer Relevancy, Context Precision, Context Recall)
+* **Data Processing:** LangChain (text splitting), NLTK (lemmatization), Scikit-Learn (n-grams), BeautifulSoup4 (scraping)
 * **Containerization:** Docker & Docker Compose
